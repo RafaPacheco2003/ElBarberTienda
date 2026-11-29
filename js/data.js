@@ -927,7 +927,7 @@ const P = [
     "One Religion",
     CG,
     80,
-    "assets/img/products/one-religion/cera-yami-one-religion/cera-yami-one-religion.jpg",
+    ["assets/img/products/one-religion/cera-yami-one-religion/cera-yami-one-religion.webp", "assets/img/products/one-religion/cera-yami-one-religion/cera-yami-one-religion-01.webp"],
     "Cera para cabello. Efecto brillo. Contenido 150 gramos.",
     1,
   ),
@@ -937,7 +937,7 @@ const P = [
     "One Religion",
     CO,
     130,
-    "assets/img/products/one-religion/after-shave-kenji-one-religion/after-shave-kenji-one-religion.jpg",
+    ["assets/img/products/one-religion/after-shave-kenji-one-religion/after-shave-kenji-one-religion.webp", "assets/img/products/one-religion/after-shave-kenji-one-religion/after-shave-kenji-one-religion-01.webp"],
     "Loción para después del corte o rasurado. Marca One Religion. Contenido 400 ml.",
   ),
   m(
@@ -946,7 +946,7 @@ const P = [
     "One Religion",
     "Afeitado",
     150,
-    "assets/img/products/one-religion/shaving-gel-sakura-one-religion/shaving-gel-sakura-one-religion.jpg",
+    ["assets/img/products/one-religion/shaving-gel-sakura-one-religion/shaving-gel-sakura-one-religion.webp", "assets/img/products/one-religion/shaving-gel-sakura-one-religion/shaving-gel-sakura-one-religion-01.webp"],
     "Gel para afeitar. Marca One Religion. Contenido 1 litro.",
   ),
   m(
@@ -955,7 +955,7 @@ const P = [
     "One Religion",
     "Afeitado",
     150,
-    "", // Foto: assets/img/products/one-religion/shaving-gel-guren-one-religion/shaving-gel-guren-one-religion.png
+    ["assets/img/products/one-religion/shaving-gel-guren-one-religion/shaving-gel-guren-one-religion.webp", "assets/img/products/one-religion/shaving-gel-guren-one-religion/shaving-gel-guren-one-religion-01.webp"],
     "Gel para afeitar. Marca One Religion. Contenido 1 litro.",
   ),
   m(
@@ -964,7 +964,7 @@ const P = [
     "One Religion",
     "Afeitado",
     150,
-    "", // Foto: assets/img/products/one-religion/shaving-gel-akai-one-religion/shaving-gel-akai-one-religion.png
+    ["assets/img/products/one-religion/shaving-gel-akai-one-religion/shaving-gel-akai-one-religion.webp", "assets/img/products/one-religion/shaving-gel-akai-one-religion/shaving-gel-akai-one-religion-01.webp"],
     "Gel para afeitar. Marca One Religion. Contenido 1 litro.",
   ),
   m(
@@ -973,7 +973,7 @@ const P = [
     "One Religion",
     CG,
     80,
-    "", // Foto: assets/img/products/one-religion/cera-sakura-one-religion/cera-sakura-one-religion.png
+    ["assets/img/products/one-religion/cera-sakura-one-religion/cera-sakura-one-religion.webp", "assets/img/products/one-religion/cera-sakura-one-religion/cera-sakura-one-religion-01.webp"],
     "Cera para cabello. Efecto brillo. Contenido 150 gramos.",
   ),
   m(
@@ -982,7 +982,7 @@ const P = [
     "One Religion",
     CG,
     80,
-    "", // Foto: assets/img/products/one-religion/cera-green-one-religion/cera-green-one-religion.png
+    ["assets/img/products/one-religion/cera-green-one-religion/cera-green-one-religion.webp", "assets/img/products/one-religion/cera-green-one-religion/cera-green-one-religion-01.webp"],
     "Cera para cabello. Efecto brillo. Contenido 150 gramos.",
   ),
   m(
@@ -991,7 +991,7 @@ const P = [
     "One Religion",
     CG,
     80,
-    "", // Foto: assets/img/products/one-religion/cera-katana-one-religion/cera-katana-one-religion.png
+    ["assets/img/products/one-religion/cera-katana-one-religion/cera-katana-one-religion.webp", "assets/img/products/one-religion/cera-katana-one-religion/cera-katana-one-religion-01.webp"],
     "Cera para cabello. Efecto brillo. Contenido 150 gramos.",
   ),
   m(
@@ -1000,7 +1000,7 @@ const P = [
     "One Religion",
     CG,
     80,
-    "", // Foto: assets/img/products/one-religion/cera-akai-one-religion/cera-akai-one-religion.png
+    ["assets/img/products/one-religion/cera-akai-one-religion/cera-akai-one-religion.webp", "assets/img/products/one-religion/cera-akai-one-religion/cera-akai-one-religion-01.webp"],
     "Cera para cabello. Efecto brillo. Contenido 150 gramos.",
   ),
   m(
@@ -1009,7 +1009,7 @@ const P = [
     "One Religion",
     CO,
     130,
-    "", // Foto: assets/img/products/one-religion/after-shave-katana-one-religion/after-shave-katana-one-religion.png
+    ["assets/img/products/one-religion/after-shave-katana-one-religion/after-shave-katana-one-religion.webp", "assets/img/products/one-religion/after-shave-katana-one-religion/after-shave-katana-one-religion-01.webp"],
     "Loción para después del corte o rasurado. Marca One Religion. Contenido 400 ml.",
   ),
   m(
@@ -1018,7 +1018,7 @@ const P = [
     "One Religion",
     CO,
     130,
-    "", // Foto: assets/img/products/one-religion/after-shave-sakura-one-religion/after-shave-sakura-one-religion.png
+    ["assets/img/products/one-religion/after-shave-sakura-one-religion/after-shave-sakura-one-religion.webp", "assets/img/products/one-religion/after-shave-sakura-one-religion/after-shave-sakura-one-religion-01.webp"],
     "Loción para después del corte o rasurado. Marca One Religion. Contenido 400 ml.",
   ),
   m(
@@ -1027,7 +1027,7 @@ const P = [
     "One Religion",
     CO,
     130,
-    "", // Foto: assets/img/products/one-religion/after-shave-yami-one-religion/after-shave-yami-one-religion.png
+    ["assets/img/products/one-religion/after-shave-yami-one-religion/after-shave-yami-one-religion.webp", "assets/img/products/one-religion/after-shave-yami-one-religion/after-shave-yami-one-religion-01.webp"],
     "Loción para después del corte o rasurado. Marca One Religion. Contenido 400 ml.",
   ),
   // ===== MÁQUINAS =====
@@ -1178,7 +1178,7 @@ const P = [
     "Old Scull",
     "Cortadoras",
     2000,
-    "", // Foto: assets/img/products/old-scull/e-clipper-blackout-old-scull/e-clipper-blackout-old-scull.png
+    ["assets/img/products/old-scull/e-clipper-blackout-old-scull/e-clipper-blackout-old-scull.webp", "assets/img/products/old-scull/e-clipper-blackout-old-scull/e-clipper-blackout-old-scull-01.webp"],
     "Potente Motor de potencia constante de 7,000 RPM. Cuchilla de una sola pieza, que puedes poner y quitar en cuestión de segundos. Autonomía de 3 horas. Funciona con o sin cable. Incluye aumentos #1, #2, #3, #4, aumentos medios #.5 y #1.5, cable de carga, aceite y cepillo de limpieza.",
   ),
   m(
@@ -1270,7 +1270,7 @@ const P = [
     "Old Scull",
     "Trimmers",
     1950,
-    "", // Foto: assets/img/products/old-scull/e-trimmer-blackout-old-scull/e-trimmer-blackout-old-scull.png
+    "assets/img/products/old-scull/e-trimmer-blackout-old-scull/e-trimmer-blackout-old-scull.webp",
     "E-Trimmer BlackOut – Old Scull. Precisión Extrema. Potencia Evolucionada. Estilo Absoluto. La E-Trimmer BlackOut representa la nueva generación de trimmers profesionales de Old Scull. Diseñada para barberos que buscan líneas perfectas, mayor potencia y una presencia imponente, esta versión incorpora el Motor 2.0, mejoras de rendimiento y un espectacular acabado Negro brillante nivel automotriz que eleva su estética a un nivel superior. Rendimiento Avanzado con Motor 2.0: Equipada con el nuevo Motor 2.0, la E-Trimmer BlackOut ofrece una respuesta más rápida, potente y estable, ideal para delineados, contornos y trabajos de detalle con máxima precisión. El motor optimizado reduce vibraciones y mantiene un funcionamiento silencioso, asegurando control total en cada trazo. Acabados Premium BlackOut: Su pintura negro brillante nivel automotriz combina elegancia y carácter, además de brindar una resistencia superior al desgaste. El cuerpo ergonómico ha sido diseñado para adaptarse perfectamente a la mano del barbero, ofreciendo un agarre firme y cómodo que facilita trabajos prolongados y de alta precisión. Precisión Profesional: Las cuchillas de alta precisión con recubrimiento DLC y tecnología anti-calentamiento garantizan un deslizamiento suave y cortes limpios desde la primera pasada. Perfecta para crear líneas definidas, fades detallados y acabados profesionales que marcan la diferencia. Libertad Inalámbrica y Tecnología Confiable: Con una batería de hasta 3 horas de autonomía, la E-Trimmer BlackOut está lista para acompañarte durante largas jornadas sin interrupciones. Su diseño inalámbrico brinda total libertad de movimiento y su sistema de carga rápida asegura disponibilidad constante en la estación de trabajo.",
   ),
   m(
@@ -1351,7 +1351,7 @@ const P = [
     "Old Scull",
     "Combos",
     3500,
-    "", // Foto: assets/img/products/old-scull/combo-duo-blanco-old-scull/combo-duo-blanco-old-scull.png
+    ["assets/img/products/old-scull/combo-duo-blanco-old-scull/combo-duo-blanco-old-scull.webp", "assets/img/products/old-scull/combo-duo-blanco-old-scull/combo-duo-blanco-old-scull-01.webp"],
     "Infinity Trimmer (Negra): Motor constante de 7,000 RPM para un corte eficiente y sin esfuerzo. Cuchillas DLC de 2ª generación para una precisión duradera y mayor rendimiento. Batería de más de 3 horas de autonomía para jornadas largas sin interrupciones. Indicador de carga LED para un control claro y conveniente de la batería. Tecnología de bajo calentamiento, manteniendo la herramienta siempre a una temperatura ideal durante el uso. Infinity Shaver (Blanca): Motor constante de 8,000 RPM que asegura un afeitado suave y preciso. Mallas de aleación de acero para una calidad superior y un deslizamiento perfecto sobre la piel. Batería de 3 horas para máxima autonomía, sin comprometer el rendimiento. Carga USB-C, para una recarga rápida y práctica, ideal para barberos en movimiento. Acabado perla premium, brindando un diseño elegante y sofisticado que resalta en cualquier espacio.",
     0,
     4000,
@@ -1389,7 +1389,7 @@ const P = [
     "Old Scull",
     "Cortadoras",
     1500,
-    "", // Foto: assets/img/products/old-scull/nexus-clipper-old-scull/nexus-clipper-old-scull.png
+    ["assets/img/products/old-scull/nexus-clipper-old-scull/nexus-clipper-old-scull.webp", "assets/img/products/old-scull/nexus-clipper-old-scull/nexus-clipper-old-scull-01.webp"],
     "Motor Carbon Brush de 7,000 RPM: Potente y de alta durabilidad, ideal para cortar con rapidez y precisión incluso en los cabellos más gruesos. Cuchillas DLC (Diamond Like Carbon) + Acero: Tecnología avanzada que garantiza cortes suaves y sin tirones, además de una mayor resistencia al desgaste. Batería de hasta 3 horas: Disfruta de autonomía para sesiones largas sin preocuparte por la recarga constante. Tiempo de carga de 3 horas: Recarga rápida para que siempre estés listo para continuar trabajando. Accesorios incluidos: 6 niveles de corte, aceite lubricante y un cepillo de limpieza para mantener tu máquina en perfectas condiciones.",
   ),
   m(
@@ -1436,7 +1436,7 @@ const P = [
     "Old Scull",
     "Combos",
     1600,
-    "", // Foto: assets/img/products/old-scull/combo-basic-old-scull/combo-basic-old-scull.png
+    "assets/img/products/old-scull/combo-basic-old-scull/combo-basic-old-scull.webp",
     "Omega Clipper: Con un motor de 6,500 RPM, la Omega Clipper ofrece un corte preciso y rápido gracias a sus cuchillas de acero inoxidable. Su batería de larga duración, que alcanza hasta 3 horas de uso continuo, te permitirá trabajar sin interrupciones. Plus Trimmer: La Plus Trimmer cuenta con un motor de 6,200 RPM y cuchillas de acero inoxidable, brindando cortes detallados y perfectos para acabados finos. Su batería de hasta 2 horas de duración asegura una excelente autonomía durante tus sesiones de trabajo.",
   ),
   m(
@@ -2167,7 +2167,7 @@ const P = [
     "Old Scull",
     "Portafolios y estuches",
     400,
-    "", // Foto: assets/img/products/old-scull/estuche-old-scull/estuche-old-scull.png
+    ["assets/img/products/old-scull/estuche-old-scull/estuche-old-scull.webp", "assets/img/products/old-scull/estuche-old-scull/estuche-old-scull-01.webp"],
     "",
   ),
   m(
@@ -3975,7 +3975,7 @@ const P = [
     "Old Scull",
     "Cuchillas",
     550,
-    "", // Foto: assets/img/products/old-scull/cuchillas-e-trimmer-old-scull/cuchillas-e-trimmer-old-scull.png
+    "assets/img/products/old-scull/cuchillas-e-trimmer-old-scull/cuchillas-e-trimmer-old-scull.webp",
     "",
   ),
   m(
@@ -3993,7 +3993,7 @@ const P = [
     "Old Scull",
     "Cuchillas",
     600,
-    "", // Foto: assets/img/products/old-scull/cuchillas-clipper-nitro-nexus-old-scull/cuchillas-clipper-nitro-nexus-old-scull.png
+    ["assets/img/products/old-scull/cuchillas-clipper-nitro-nexus-old-scull/cuchillas-clipper-nitro-nexus-old-scull.webp", "assets/img/products/old-scull/cuchillas-clipper-nitro-nexus-old-scull/cuchillas-clipper-nitro-nexus-old-scull-01.webp"],
     "",
   ),
   m(
@@ -4191,7 +4191,7 @@ const P = [
     "Old Scull",
     "Cuchillas",
     550,
-    "", // Foto: assets/img/products/old-scull/cuchilla-360-old-scull/cuchilla-360-old-scull.png
+    ["assets/img/products/old-scull/cuchilla-360-old-scull/cuchilla-360-old-scull.webp", "assets/img/products/old-scull/cuchilla-360-old-scull/cuchilla-360-old-scull-01.webp"],
     "",
   ),
   m(
@@ -4200,7 +4200,7 @@ const P = [
     "Old Scull",
     "Repuestos de rasuradora",
     550,
-    "", // Foto: assets/img/products/old-scull/repuesto-shaver-sharp-old-scull/repuesto-shaver-sharp-old-scull.png
+    "assets/img/products/old-scull/repuesto-shaver-sharp-old-scull/repuesto-shaver-sharp-old-scull.webp",
     "",
   ),
   m(
@@ -4209,7 +4209,7 @@ const P = [
     "Old Scull",
     "Cuchillas",
     600,
-    "", // Foto: assets/img/products/old-scull/cuchilla-e-clipper-neo-old-scull/cuchilla-e-clipper-neo-old-scull.png
+    ["assets/img/products/old-scull/cuchilla-e-clipper-neo-old-scull/cuchilla-e-clipper-neo-old-scull.webp", "assets/img/products/old-scull/cuchilla-e-clipper-neo-old-scull/cuchilla-e-clipper-neo-old-scull-01.webp"],
     "",
   ),
   m(
@@ -4236,7 +4236,7 @@ const P = [
     "Old Scull",
     "Repuestos de rasuradora",
     550,
-    "", // Foto: assets/img/products/old-scull/repuesto-shaver-infinity-old-scull/repuesto-shaver-infinity-old-scull.png
+    "assets/img/products/old-scull/repuesto-shaver-infinity-old-scull/repuesto-shaver-infinity-old-scull.webp",
     "",
   ),
   m(
