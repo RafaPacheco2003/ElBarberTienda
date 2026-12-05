@@ -7,6 +7,7 @@ namespace App\Core;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\UnauthorizedException;
 use App\Exceptions\ValidationException;
+use PDOException;
 use Throwable;
 
 /** Convierte cualquier excepción en una respuesta JSON y registra los errores inesperados. */
@@ -29,11 +30,19 @@ final class ExceptionHandler
     private function serverError(Throwable $e): Response
     {
         $this->log($e);
-        $body = ['message' => 'Ocurrió un error en el servidor.'];
+        $body = ['message' => $this->isConnectionError($e)
+            ? 'No hay conexión con la base de datos. Revisa los datos de config/config.php.'
+            : 'Ocurrió un error en el servidor.'];
         if ($this->config->get('app.debug')) {
             $body['debug'] = $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
         }
         return Response::json($body, 500);
+    }
+
+    /** Errores de MySQL al conectar: acceso denegado (1045), BD inexistente (1049), servidor inalcanzable (2002/2005). */
+    private function isConnectionError(Throwable $e): bool
+    {
+        return $e instanceof PDOException && preg_match('/SQLSTATE\[(HY000|08\d{3})\] \[(1045|1049|2002|2005|2006)\]/', $e->getMessage()) === 1;
     }
 
     private function log(Throwable $e): void
