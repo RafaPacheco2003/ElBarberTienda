@@ -1,5 +1,5 @@
 // Panel · Marcas (logo y franja animada de la portada)
-(async () => {
+Pages.brands = async () => {
   const renderLogo = (brand, el, refresh) =>
     imageManager(el, {
       title: "Logo",
@@ -38,4 +38,4 @@
     toPayload: (v) => ({ ...v, sortOrder: numOrNull(v.sortOrder) }),
     extra: renderLogo,
   });
-})().catch((e) => toast(e.message, true));
+};

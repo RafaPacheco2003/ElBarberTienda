@@ -1,5 +1,6 @@
 // Panel · Fotos de "Nuestros clientes"
-crudPage({
+Pages.clients = () =>
+  crudPage({
   title: "Clientes",
   subtitle: "Fotos de la sección “Nuestros clientes” de la portada.",
   singular: "Foto",
@@ -22,4 +23,4 @@ crudPage({
     { name: "isActive", label: "Visible", type: "switch" },
   ],
   toPayload: (v) => ({ ...v, sortOrder: numOrNull(v.sortOrder) }),
-}).catch((e) => toast(e.message, true));
+  });

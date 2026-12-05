@@ -37,17 +37,27 @@ const ICONS = {
   monitor: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
   phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
   filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
 };
 const icon = (name, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 
+// Secciones del panel. El panel es una sola página: la dirección cambia a #/productos, #/categorias…
+// y solo se vuelve a dibujar el contenido; el menú lateral se queda.
 const NAV = [
-  { href: "index.html", label: "Inicio", icon: "home" },
-  { href: "products.html", label: "Productos", icon: "box", perm: "products.view" },
-  { href: "categories.html", label: "Categorías", icon: "folder", perm: "categories.manage" },
-  { href: "brands.html", label: "Marcas", icon: "tag", perm: "brands.manage" },
-  { href: "hero.html", label: "Portada", icon: "layout", perm: "hero.manage" },
-  { href: "clients.html", label: "Clientes", icon: "users", perm: "clients.manage" },
+  { route: "", label: "Inicio", icon: "home", page: "dashboard" },
+  { route: "productos", label: "Productos", icon: "box", perm: "products.view", page: "products" },
+  { route: "categorias", label: "Categorías", icon: "folder", perm: "categories.manage", page: "categories" },
+  { route: "marcas", label: "Marcas", icon: "tag", perm: "brands.manage", page: "brands" },
+  { route: "portada", label: "Portada", icon: "layout", perm: "hero.manage", page: "hero" },
+  { route: "clientes", label: "Clientes", icon: "users", perm: "clients.manage", page: "clients" },
 ];
+const Pages = {}; // cada archivo de página registra aquí su función: Pages.products = async () => {…}
+const link = (route, query = {}) => {
+  const q = new URLSearchParams(Object.entries(query).filter(([, v]) => v !== "" && v != null)).toString();
+  return `#/${route}${q ? "?" + q : ""}`;
+};
+const currentRoute = () => location.hash.replace(/^#\/?/, "").split("?")[0];
 
 // ---------- Avisos ----------
 function toast(text, bad = false) {
@@ -82,10 +92,11 @@ function confirmBox(title, text, okLabel = "Eliminar") {
 
 // ---------- Ayudas ----------
 const money = (n) => (n == null ? "" : "$" + Number(n).toLocaleString("es-MX"));
-const params = () => Object.fromEntries(new URLSearchParams(location.search));
+// Filtros y selección guardados en la dirección (#/productos?cat=3&photo=none)
+const params = () => Object.fromEntries(new URLSearchParams(location.hash.split("?")[1] || ""));
 const setParams = (obj) => {
-  const q = new URLSearchParams(Object.entries(obj).filter(([, v]) => v !== "" && v != null && v !== false));
-  history.replaceState(null, "", q.toString() ? "?" + q : location.pathname);
+  const q = new URLSearchParams(Object.entries(obj).filter(([, v]) => v !== "" && v != null && v !== false)).toString();
+  history.replaceState(null, "", `#/${currentRoute()}${q ? "?" + q : ""}`);
 };
 function timeAgo(dateText) {
   const s = (Date.now() - new Date(dateText.replace(" ", "T") + "Z").getTime()) / 1000;
@@ -128,24 +139,90 @@ const fileForm = (file, extra = {}) => {
 };
 
 // ---------- Sesión y menú ----------
-// Devuelve el usuario con sus permisos; si no hay sesión manda a login.html
-async function requireUser() {
-  const { user, csrfToken } = await AdminApi.get("auth/me");
-  AdminApi.setCsrf(csrfToken);
-  const page = location.pathname.split("/").pop() || "index.html";
-  const can = (p) => !p || user.permissions.includes(p);
-  $("#side").innerHTML =
-    `<div class="logo"><img src="../assets/images/logo/logo.png" alt=""><div>EL BARBER<small>PANEL</small></div></div>` +
-    NAV.filter((n) => can(n.perm))
-      .map((n) => `<a href="${n.href}"${n.href === page ? ' class="on"' : ""}>${icon(n.icon)}<span>${n.label}</span></a>`)
-      .join("") +
-    `<div class="sep"></div><a href="../" target="_blank">${icon("ext")}<span>Ver tienda</span></a>` +
-    `<div class="who"><div class="av">${esc(user.name.charAt(0))}</div><div><b>${esc(user.name)}</b><span>${esc(user.role)}</span></div>
-      <button id="logout" title="Cerrar sesión">${icon("logout")}</button></div>`;
-  $("#logout").onclick = async () => {
-    await AdminApi.post("auth/logout").catch(() => {});
-    location.href = "login.html";
-  };
-  user.can = can;
-  return user;
+// Revisa la sesión UNA sola vez y dibuja el menú lateral. Las páginas la llaman
+// con await requireUser() y reciben el mismo usuario sin volver a pedirlo.
+let userPromise = null;
+function requireUser() {
+  return (userPromise ??= (async () => {
+    const { user, csrfToken } = await AdminApi.get("auth/me");
+    AdminApi.setCsrf(csrfToken);
+    user.can = (p) => !p || user.permissions.includes(p);
+    $("#side").innerHTML =
+      `<div class="logo"><img src="../assets/images/logo/logo.png" alt=""><div>EL BARBER<small>PANEL</small></div></div>` +
+      NAV.filter((n) => user.can(n.perm))
+        .map((n) => `<a href="${link(n.route)}" data-route="${n.route}">${icon(n.icon)}<span>${n.label}</span></a>`)
+        .join("") +
+      `<div class="sep"></div><a href="../" target="_blank">${icon("ext")}<span>Ver tienda</span></a>` +
+      `<div class="who"><div class="av">${esc(user.name.charAt(0))}</div><div><b>${esc(user.name)}</b><span>${esc(user.role)}</span></div>
+        <button id="logout" title="Cerrar sesión">${icon("logout")}</button></div>`;
+    $("#logout").onclick = async () => {
+      await AdminApi.post("auth/logout").catch(() => {});
+      location.href = "login.html";
+    };
+    return user;
+  })());
 }
+
+// ---------- Combo: lista desplegable con buscador y opción de crear ----------
+// combo(el, { name, value, groups: [{ label, items: [nombres] }], placeholder, createLabel })
+// Devuelve una función que lee el valor elegido.
+function combo(el, { name, value = "", groups, placeholder = "", createLabel = "Crear" }) {
+  el.classList.add("combo");
+  el.innerHTML = `<input name="${name}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off">${icon("chev", "caret")}<div class="menu" role="listbox"></div>`;
+  const input = $("input", el), menu = $(".menu", el);
+  let hi = -1;
+  // Al abrir se ven TODAS las opciones; solo se filtra mientras se escribe
+  const paint = (filter) => {
+    const term = filter ? input.value.trim().toLowerCase() : "";
+    const all = new Set(groups.flatMap((g) => g.items.map((x) => x.toLowerCase())));
+    let html = groups
+      .map((g) => {
+        const items = g.items.filter((x) => !term || x.toLowerCase().includes(term));
+        return items.length ? `<div class="grp">${esc(g.label)}</div>` + items.map((x) => `<button type="button" data-v="${esc(x)}"${x === input.value ? ' class="sel"' : ""}>${esc(x)}</button>`).join("") : "";
+      })
+      .join("");
+    if (filter && term && !all.has(term)) html = `<button type="button" class="new" data-v="${esc(input.value.trim())}">${icon("plus")} ${esc(createLabel)} “${esc(input.value.trim())}”</button>` + html;
+    menu.innerHTML = html || `<div class="none">Escribe para buscar o crear uno nuevo.</div>`;
+    hi = -1;
+  };
+  const open = (filter = false) => (paint(filter), el.classList.add("open"));
+  const close = () => el.classList.remove("open");
+  input.onfocus = () => open();
+  input.onclick = () => el.classList.contains("open") || open();
+  input.oninput = () => open(true);
+  input.onkeydown = (e) => {
+    const opts = $$("button", menu);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      hi = Math.max(0, Math.min(opts.length - 1, hi + (e.key === "ArrowDown" ? 1 : -1)));
+      opts.forEach((o, i) => o.classList.toggle("hi", i === hi));
+      opts[hi]?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter" && el.classList.contains("open")) {
+      e.preventDefault();
+      if (opts[hi]) opts[hi].click();
+      else close();
+    } else if (e.key === "Escape" && el.classList.contains("open")) {
+      e.stopPropagation();
+      e.preventDefault();
+      close();
+    }
+  };
+  menu.onmousedown = (e) => e.preventDefault(); // que no se pierda el foco al elegir
+  menu.onclick = (e) => {
+    const b = e.target.closest("[data-v]");
+    if (!b) return;
+    input.value = b.dataset.v;
+    close();
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  input.onblur = () => setTimeout(close, 120);
+  return () => input.value.trim();
+}
+
+// Esqueleto que se ve mientras llega la información
+const skeleton = (kind) =>
+  `<div class="skel-page"><div><div class="skel sk-h"></div><div class="skel sk-s" style="margin-top:10px"></div></div>` +
+  (kind === "cards"
+    ? `<div class="sk-cards">${'<div class="skel sk-card"></div>'.repeat(8)}</div>`
+    : `<div class="card">${'<div class="sk-row"><i class="skel"></i><i class="skel"></i><i class="skel"></i></div>'.repeat(8)}</div>`) +
+  `</div>`;

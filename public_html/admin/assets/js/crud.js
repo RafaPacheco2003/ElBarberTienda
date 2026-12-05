@@ -20,11 +20,13 @@ async function crudPage(cfg) {
   let term = "";
 
   $("#main").innerHTML = `
-    <div class="ph"><div class="tt"><h1>${esc(cfg.title)}</h1>${cfg.subtitle ? `<p>${esc(cfg.subtitle)}</p>` : ""}</div>
-      ${can("create") ? `<button class="btn red" id="new">${icon("plus")} Agregar</button>` : ""}</div>
+    <div class="sticky">
+      <div class="ph"><div class="tt"><h1>${esc(cfg.title)}</h1>${cfg.subtitle ? `<p>${esc(cfg.subtitle)}</p>` : ""}</div>
+        ${can("create") ? `<button class="btn red" id="new">${icon("plus")} Agregar</button>` : ""}</div>
+      <div class="card filters-card"><div class="filters"><div class="search">${icon("search")}<input type="search" id="q" placeholder="Buscar…"></div></div></div>
+    </div>
     <div class="card">
-      <div class="filters"><div class="search">${icon("search")}<input type="search" id="q" placeholder="Buscar…"></div></div>
-      <table><thead><tr>${cfg.columns.map((c) => `<th class="${c.cls || ""}">${c.label}</th>`).join("")}<th></th></tr></thead><tbody id="rows"><tr><td colspan="9" class="loading">Cargando…</td></tr></tbody></table>
+      <table class="rtable"><thead><tr>${cfg.columns.map((c) => `<th class="${c.cls || ""}">${c.label}</th>`).join("")}<th></th></tr></thead><tbody id="rows"><tr><td colspan="9" class="loading">Cargando…</td></tr></tbody></table>
       <div class="tbl-foot"><span class="mu" id="count"></span></div>
     </div>
     <dialog class="drawer" id="dlg"></dialog>`;
@@ -35,7 +37,7 @@ async function crudPage(cfg) {
       ? list
           .map(
             (r) => `<tr>${cfg.columns.map((c) => `<td class="${c.cls || ""}">${c.html(r)}</td>`).join("")}
-            <td><div class="acts">
+            <td class="cell-acts"><div class="acts">
               ${can("update") ? `<button class="btn ghost ic" data-edit="${r.id}" title="Editar">${icon("edit")}</button>` : ""}
               ${can("delete") ? `<button class="btn ghost ic" data-del="${r.id}" title="Eliminar">${icon("trash")}</button>` : ""}
             </div></td></tr>`,

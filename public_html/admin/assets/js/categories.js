@@ -2,7 +2,7 @@
 // Panel · Categorías: tarjetas con imagen, detalle con los productos
 // de cada categoría y editor (imagen propia o foto del primer producto).
 // ============================================================
-(async () => {
+Pages.categories = async () => {
   const user = await requireUser();
   const canEdit = user.can("categories.manage");
   let categories = [], products = [];
@@ -24,7 +24,7 @@
   const imgSource = (c) => (c.imageUrl ? "Imagen propia" : c.displayImageUrl ? "Foto del primer producto" : "Sin imagen");
 
   // ---------- Vista: todas las categorías ----------
-  const card = (c) => `<a class="card ccard${c.isActive ? "" : " off"}" href="?id=${c.id}" data-open="${c.id}">
+  const card = (c) => `<a class="card ccard${c.isActive ? "" : " off"}" href="${link("categorias", { id: c.id })}" data-open="${c.id}">
       <div class="img${c.displayImageUrl ? "" : " none"}"${imgStyle(c)}>${c.displayImageUrl ? "" : icon("image")}${c.isActive ? "" : '<span class="pill off">Oculta</span>'}</div>
       <div class="bd"><div class="name"><b>${esc(c.name)}</b><span>${c.totalProducts} productos${children(c.id).length ? ` · ${children(c.id).length} subcategorías` : ""}</span></div>${icon("back", "flip")}</div>
     </a>`;
@@ -33,8 +33,8 @@
     setParams({});
     const groups = roots().filter((r) => children(r.id).length);
     $("#main").innerHTML = `
-      <div class="ph"><div class="tt"><h1>Categorías</h1><p>${categories.length} categorías · toca una para ver sus productos.</p></div>
-        ${canEdit ? `<button class="btn red" id="new">${icon("plus")} Agregar categoría</button>` : ""}</div>
+      <div class="sticky"><div class="ph"><div class="tt"><h1>Categorías</h1><p>${categories.length} categorías · toca una para ver sus productos.</p></div>
+        ${canEdit ? `<button class="btn red" id="new">${icon("plus")} Agregar categoría</button>` : ""}</div></div>
       <div class="cgrid">${roots().map(card).join("")}</div>
       ${groups
         .map(
@@ -61,7 +61,7 @@
     const parent = c.parentId ? byId(c.parentId) : null;
     const kids = children(c.id);
     $("#main").innerHTML = `
-      <div class="crumb"><a href="categories.html" id="back">${icon("back")} Categorías</a>${parent ? ` / <a href="?id=${parent.id}" data-open="${parent.id}">${esc(parent.name)}</a>` : ""}</div>
+      <div class="crumb"><a href="${link("categorias")}" id="back">${icon("back")} Categorías</a>${parent ? ` / <a href="${link("categorias", { id: parent.id })}" data-open="${parent.id}">${esc(parent.name)}</a>` : ""}</div>
       <div class="card chead">
         <div class="img"${imgStyle(c)}>${c.displayImageUrl ? "" : icon("image")}</div>
         <div><h1>${esc(c.name)}</h1>
@@ -69,14 +69,14 @@
           <p class="mu" style="margin:10px 0 0">${badge(c.isActive, "Visible en la tienda", "Oculta en la tienda")} · ${imgSource(c)}</p></div>
         <div class="quick" style="flex-direction:column">
           ${canEdit ? `<button class="btn ln" id="edit">${icon("edit")} Editar categoría</button>` : ""}
-          ${user.can("products.create") && !kids.length ? `<a class="btn red" href="products.html?new=1&cat=${c.id}">${icon("plus")} Agregar producto aquí</a>` : ""}
-          <a class="btn ghost" href="products.html?cat=${c.id}">${icon("filter")} Abrir en Productos</a>
+          ${user.can("products.create") && !kids.length ? `<a class="btn red" href="${link("productos", { new: 1, cat: c.id })}">${icon("plus")} Agregar producto aquí</a>` : ""}
+          <a class="btn ghost" href="${link("productos", { cat: c.id })}">${icon("filter")} Abrir en Productos</a>
         </div>
       </div>
       ${kids.length ? `<div class="group" style="margin:0 0 22px"><div class="gh"><h2>Subcategorías</h2></div><div class="cgrid">${kids.map(card).join("")}</div></div>` : ""}
       <div class="card">
         <div class="filters"><div class="search">${icon("search")}<input type="search" id="q" placeholder="Buscar en ${esc(c.name)}…"></div></div>
-        <table><thead><tr><th style="width:64px"></th><th>Producto</th>${kids.length ? '<th class="hide-sm">Subcategoría</th>' : ""}<th>Precio</th><th class="hide-sm">Estado</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+        <table class="rtable"><thead><tr><th style="width:64px"></th><th>Producto</th>${kids.length ? '<th class="hide-sm">Subcategoría</th>' : ""}<th>Precio</th><th class="hide-sm">Estado</th><th></th></tr></thead><tbody id="rows"></tbody></table>
       </div>
       <dialog class="drawer" id="dlg"></dialog>`;
     $$(".ccard svg.flip").forEach((s) => (s.style.transform = "scaleX(-1)"));
@@ -88,8 +88,8 @@
               (p) => `<tr><td>${thumb(p.images[0]?.url)}</td>
             <td><div class="name"><b>${esc(p.name)}</b><span>${esc(p.brands.map((b) => b.name).join(" / ") || "Sin marca")}</span></div></td>
             ${kids.length ? `<td class="hide-sm">${esc(p.category.name)}</td>` : ""}
-            <td>${priceText(p.price)}</td><td class="hide-sm">${badge(p.isActive)}</td>
-            <td><div class="acts"><a class="btn ghost ic" href="products.html?cat=${c.id}&edit=${p.id}" title="Editar producto">${icon("edit")}</a></div></td></tr>`,
+            <td class="cell-price">${priceText(p.price)}</td><td class="hide-sm">${badge(p.isActive)}</td>
+            <td class="cell-acts"><div class="acts"><a class="btn ghost ic" href="${link("productos", { cat: c.id, edit: p.id })}" title="Editar producto">${icon("edit")}</a></div></td></tr>`,
             )
             .join("")
         : `<tr><td colspan="6" class="empty"><b>${list.length ? "Sin coincidencias" : "Esta categoría aún no tiene productos"}</b></td></tr>`;
@@ -204,4 +204,4 @@
   await load();
   const start = byId(params().id);
   start ? renderDetail(start) : renderList();
-})().catch((e) => toast(e.message, true));
+};

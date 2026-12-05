@@ -2,7 +2,7 @@
 // Panel · Portada (carrusel): lista con vista previa, orden, mostrar/ocultar
 // y editor con vista previa en vivo (texto, imágenes y diseño).
 // ============================================================
-(async () => {
+Pages.hero = async () => {
   await requireUser();
   let slides = [], categories = [], events = [];
   const TYPES = { products: "Productos", video: "Video", event: "Evento" };
@@ -48,9 +48,9 @@
   // ---------- Lista ----------
   function renderList() {
     $("#main").innerHTML = `
-      <div class="ph"><div class="tt"><h1>Portada</h1><p>Banners del carrusel principal. Se muestran en este orden; usa las flechas para cambiarlo.</p></div>
+      <div class="sticky"><div class="ph"><div class="tt"><h1>Portada</h1><p>Banners del carrusel principal. Se muestran en este orden; usa las flechas para cambiarlo.</p></div>
         <a class="btn ln" href="../" target="_blank">${icon("ext")} Ver tienda</a>
-        <button class="btn red" id="new">${icon("plus")} Agregar banner</button></div>
+        <button class="btn red" id="new">${icon("plus")} Agregar banner</button></div></div>
       <div class="slides-list">${slides
         .map(
           (s, k) => `<div class="card scard${s.isActive ? "" : " off"}" data-id="${s.id}">
@@ -291,4 +291,4 @@
   }
 
   await refresh();
-})().catch((e) => toast(e.message, true));
+};
