@@ -80,6 +80,31 @@ abstract class Validator
         $this->clean[$field] = filter_var($value, FILTER_VALIDATE_BOOLEAN);
     }
 
+    /** Color "#rrggbb" (vacío = NULL). */
+    protected function hexColor(string $field): void
+    {
+        $value = trim((string) ($this->data[$field] ?? ''));
+        if ($value === '') {
+            $this->clean[$field] = null;
+            return;
+        }
+        if (!preg_match('/^#[0-9a-fA-F]{6}$/', $value)) {
+            $this->fail($field, 'Color inválido (usa el formato #rrggbb).');
+            return;
+        }
+        $this->clean[$field] = strtolower($value);
+    }
+
+    protected function intRange(string $field, int $min, int $max, int $default): void
+    {
+        $value = $this->data[$field] ?? $default;
+        if (filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]) === false) {
+            $this->fail($field, "Debe ser un número entre {$min} y {$max}.");
+            return;
+        }
+        $this->clean[$field] = (int) $value;
+    }
+
     protected function in(string $field, array $allowed, string $default): void
     {
         $value = $this->data[$field] ?? $default;

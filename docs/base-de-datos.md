@@ -69,9 +69,10 @@ erDiagram
     categories {
         bigint id PK
         bigint parent_id FK
-        bigint brand_id FK
         varchar slug UK
         varchar name UK
+        varchar image_url
+        boolean use_product_image
         int sort_order
         boolean is_active
     }
@@ -111,7 +112,6 @@ erDiagram
     }
 
     categories |o--o{ categories : "subcategorías"
-    brands |o--o{ categories : "línea de marca"
     categories ||--o{ products : "agrupa"
     product_types |o--o{ products : "clasifica"
     products ||--o{ product_brands : ""
@@ -155,6 +155,13 @@ erDiagram
         bigint cta_category_id FK
         boolean show_whatsapp_button
         varchar theme
+        varchar layout
+        varchar title_size
+        char background_color
+        char accent_color
+        char text_color
+        tinyint background_dim
+        boolean background_blur
         bigint event_id FK
         int sort_order
         boolean is_active
@@ -233,16 +240,16 @@ Revisé los 500 productos de `data.js` para comprobarlo con datos reales.
 |---|---|---|---|
 | 1 | **1FN** | El campo *marca* tenía listas: `"Lobo / The Shave Factory"`, `"StyleCraft / Old Scull"`, `"BaBylissPRO / Tomb 45"`, `"Cleopatra / Baregk"`. | Tabla puente **`product_brands`** (N:M). `sort_order = 0` es la marca principal. |
 | 2 | **1FN** | Las fotos de un producto eran un arreglo. | Tabla **`product_images`**, una fila por foto. |
-| 3 | **3FN** | Las secciones *Nish Man*, *Level 3*, *4 X 4*, *Tok*, *One Religion* y *Elegance* son en realidad **marcas** (*Nish Man* siempre es Nishman). | **`categories.brand_id`** (opcional) apunta a la marca de esa línea. |
-| 4 | **3FN** | "Es producto de aplicación" (`app: 1`) y el banner especial `"APP"` eran datos derivados. | Jerarquía con **`categories.parent_id`**: la categoría *Productos de aplicación* agrupa a las líneas. El banner "APP" apunta a esa categoría; `category_id = NULL` significa "Todos". |
-| 5 | **3FN** | En el evento, la ciudad depende del lugar (`venue → city`), no del evento. | Tabla **`venues`**. |
-| 6 | **1FN / 3FN** | Barberos invitados y patrocinadores se repetirían por evento, y un patrocinador puede ser una marca (`4x4 Profesional`). | **`participants`** (con `brand_id` opcional) + tabla puente **`event_participants`**; `kind` es parte de la llave porque alguien puede ser invitado y patrocinador a la vez. |
+| 3 | **3FN** | "Es producto de aplicación" (`app: 1`) y el banner especial `"APP"` eran datos derivados. | Jerarquía con **`categories.parent_id`**: la categoría *Productos de aplicación* agrupa a las líneas. El banner "APP" apunta a esa categoría; `category_id = NULL` significa "Todos". |
+| 4 | **3FN** | En el evento, la ciudad depende del lugar (`venue → city`), no del evento. | Tabla **`venues`**. |
+| 5 | **1FN / 3FN** | Barberos invitados y patrocinadores se repetirían por evento, y un patrocinador puede ser una marca (`4x4 Profesional`). | **`participants`** (con `brand_id` opcional) + tabla puente **`event_participants`**; `kind` es parte de la llave porque alguien puede ser invitado y patrocinador a la vez. |
 
 ### Lo que se dejó así a propósito
 
 - **`product_types` es independiente de `categories`**: el mismo tipo aparece en varias categorías (*Afeitado* en 5, *Pomadas* en 5).
 - **`site_settings` como clave/valor**: una configuración por fila (hoy `wa_number`). Cumple 3FN; el tipo de dato lo valida la aplicación.
 - **`hero_slides.eyebrow`** (`"BaBylissPRO · WMARK · Wahl"`): es texto de diseño, no una relación con marcas.
+- **Imagen de categoría "del primer producto"**: no se copia la ruta; se guarda solo la preferencia `use_product_image` y la foto se calcula al consultar. Así, si cambia el primer producto, la imagen se actualiza sola.
 - **`products.name` no es único**: hay 9 nombres repetidos, por eso la llave única es `slug` (se agrega `-2`, `-3`…).
 - **Aromas dentro de la descripción** (`"01 GUMGUM, 02 SPORT…"`): por ahora son texto que se muestra tal cual en la ficha; nadie los filtra ni los elige en el carrito. Si después se quiere elegir aroma en el carrito, se agrega una tabla `product_variants` (una fila por aroma).
 - **Sin tabla de pedidos**: el carrito vive en el navegador y se manda por WhatsApp.
@@ -334,10 +341,11 @@ Todas las tablas usan InnoDB y `utf8mb4_unicode_ci`.
 | Columna | Tipo | N | Llave | Descripción |
 |---|---|---|---|---|
 | id | bigint | | PK | |
-| parent_id | bigint | ✓ | FK → categories | NULL = principal. Solo 2 niveles. `ON DELETE RESTRICT` |
-| brand_id | bigint | ✓ | FK → brands | Si es la línea de una marca (sale con sangría en el menú). `ON DELETE SET NULL` |
+| parent_id | bigint | ✓ | FK → categories | NULL = principal; con valor = subcategoría (sale con sangría en el menú). Solo 2 niveles. `ON DELETE RESTRICT` |
 | slug | varchar(100) | | UK | |
 | name | varchar(100) | | UK | `Nish Man`, `Máquinas`… |
+| image_url | varchar(255) | ✓ | | Imagen propia (opcional) |
+| use_product_image | tinyint(1) | | | Default 1. Sin imagen propia → se muestra la foto del primer producto (incluye subcategorías) |
 | sort_order | int | | | Orden en el menú |
 | is_active | tinyint(1) | | | Oculta = sus productos no salen en la tienda |
 
@@ -429,7 +437,14 @@ Todas las tablas usan InnoDB y `utf8mb4_unicode_ci`.
 | cta_url | varchar(255) | ✓ | | `#tienda` o `#eventos` |
 | cta_category_id | bigint | ✓ | FK → categories | Categoría que abre el botón. `ON DELETE SET NULL` |
 | show_whatsapp_button | tinyint(1) | | | Agrega el botón "Escríbenos" |
-| theme | varchar(20) | | | `default` o `red` (CHECK) |
+| theme | varchar(20) | | | `default` (oscuro) o `red` (CHECK) |
+| layout | varchar(20) | | | `text-left` (default), `text-right`, `text-center` (CHECK) |
+| title_size | varchar(10) | | | `lg` (default), `md`, `sm` (CHECK) |
+| background_color | char(7) | ✓ | | `#rrggbb`; NULL = fondo del tema |
+| accent_color | char(7) | ✓ | | Color del texto resaltado y de la etiqueta superior; NULL = rojo del sitio |
+| text_color | char(7) | ✓ | | NULL = blanco |
+| background_dim | tinyint | | | Cuánto se oscurece la imagen de fondo, 0–95 % (default 65) |
+| background_blur | tinyint(1) | | | Desenfocar la imagen de fondo (default 1) |
 | event_id | bigint | ✓ | FK → events | Obligatorio si `type = event` (CHECK). `ON DELETE RESTRICT` |
 | sort_order | int | | | |
 | is_active | tinyint(1) | | | |

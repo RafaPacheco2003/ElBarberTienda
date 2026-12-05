@@ -39,6 +39,16 @@ final class CategoryController
         return Response::json($this->categories->update($request->intParam('id'), $request->all()));
     }
 
+    public function uploadImage(Request $request): Response
+    {
+        return Response::json($this->categories->uploadImage($request->intParam('id'), $request->file('image')));
+    }
+
+    public function removeImage(Request $request): Response
+    {
+        return Response::json($this->categories->removeImage($request->intParam('id')));
+    }
+
     public function destroy(Request $request): Response
     {
         $this->categories->delete($request->intParam('id'));

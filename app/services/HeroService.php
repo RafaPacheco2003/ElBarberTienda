@@ -53,6 +53,27 @@ final class HeroService
         }
     }
 
+    /** @param mixed $ids todos los banners en el nuevo orden */
+    public function reorder(mixed $ids): array
+    {
+        $ids = is_array($ids) ? array_map('intval', $ids) : [];
+        $current = $this->slides->allIds();
+        if (count($ids) !== count($current) || array_diff($current, $ids)) {
+            throw ValidationException::single('ids', 'Envía todos los banners en el nuevo orden.');
+        }
+        $this->slides->reorder($ids);
+        return $this->listAll();
+    }
+
+    /** Quita la imagen de fondo. */
+    public function removeBackground(int $id): array
+    {
+        $slide = $this->findOrFail($id);
+        $this->slides->updateBackground($id, null);
+        $this->images->delete($slide->backgroundUrl());
+        return $this->findOrFail($id)->toArray();
+    }
+
     public function uploadBackground(int $id, ?array $file): array
     {
         $slide = $this->findOrFail($id);
@@ -101,6 +122,13 @@ final class HeroService
             'cta_category_id'      => $data['ctaCategoryId'],
             'show_whatsapp_button' => $data['showWhatsappButton'],
             'theme'                => $data['theme'],
+            'layout'               => $data['layout'],
+            'title_size'           => $data['titleSize'],
+            'background_color'     => $data['backgroundColor'],
+            'accent_color'         => $data['accentColor'],
+            'text_color'           => $data['textColor'],
+            'background_dim'       => $data['backgroundDim'],
+            'background_blur'      => $data['backgroundBlur'],
             'event_id'             => $data['type'] === 'event' ? $data['eventId'] : null,
             'sort_order'           => $data['sortOrder'] ?? 0,
             'is_active'            => $data['isActive'],

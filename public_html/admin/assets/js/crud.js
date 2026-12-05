@@ -1,17 +1,15 @@
 // ============================================================
-// CRUD.JS — Página genérica del panel: tabla con búsqueda + ventana
-// para crear/editar/eliminar. Cada página solo describe sus columnas y campos.
+// CRUD.JS — Página sencilla de listado + editor lateral (marcas, clientes).
+// Cada página solo describe sus columnas y campos:
 //
 // crudPage({
-//   title, path,                 // "Productos", "products" → POST /api/products, PUT /api/products/{id}…
-//   load,                        // () => Promise<filas> (normalmente AdminApi.get("admin/…"))
-//   columns: [{ label, html: (row) => "…" }],
-//   fields:  [{ name, label, type, options, full, hint }],  // type: text|textarea|number|checkbox|select|multi|file|datalist
-//   toForm:  (row) => valores,   // fila → valores del formulario (opcional)
-//   toPayload: (valores) => {},  // valores → JSON para la API (opcional)
-//   multipartCreate: true,       // al crear se envía como formulario (trae archivo)
+//   title, subtitle, singular, path,   // path "brands" → POST /api/brands, PUT /api/brands/{id}…
+//   load,                              // () => Promise<filas>
+//   columns: [{ label, html: (row) => "…", cls }],
+//   fields:  [{ name, label, type, options, full, hint, required }],  // text|textarea|number|switch|select|file
+//   toPayload, multipartCreate, defaults,
 //   perms: { create, update, delete },
-//   extra: (row, el, refresh) => {} // sección adicional al editar (fotos, logo…)
+//   extra: (row, el, refresh) => {}    // sección adicional al editar (logo…)
 //   search: (row) => "texto donde buscar"
 // })
 // ============================================================
@@ -22,13 +20,14 @@ async function crudPage(cfg) {
   let term = "";
 
   $("#main").innerHTML = `
-    <div class="bar"><h1>${esc(cfg.title)}</h1>
-      <input type="search" id="q" placeholder="Buscar…">
-      ${can("create") ? `<button class="btn red" id="new">+ Agregar</button>` : ""}
+    <div class="ph"><div class="tt"><h1>${esc(cfg.title)}</h1>${cfg.subtitle ? `<p>${esc(cfg.subtitle)}</p>` : ""}</div>
+      ${can("create") ? `<button class="btn red" id="new">${icon("plus")} Agregar</button>` : ""}</div>
+    <div class="card">
+      <div class="filters"><div class="search">${icon("search")}<input type="search" id="q" placeholder="Buscar…"></div></div>
+      <table><thead><tr>${cfg.columns.map((c) => `<th class="${c.cls || ""}">${c.label}</th>`).join("")}<th></th></tr></thead><tbody id="rows"><tr><td colspan="9" class="loading">Cargando…</td></tr></tbody></table>
+      <div class="tbl-foot"><span class="mu" id="count"></span></div>
     </div>
-    <div class="card"><table><thead><tr>${cfg.columns.map((c) => `<th class="${c.cls || ""}">${c.label}</th>`).join("")}<th></th></tr></thead><tbody id="rows"></tbody></table></div>
-    <p class="mu" id="count"></p>
-    <dialog id="dlg"></dialog>`;
+    <dialog class="drawer" id="dlg"></dialog>`;
 
   const draw = () => {
     const list = term ? rows.filter((r) => (cfg.search ? cfg.search(r) : JSON.stringify(r)).toLowerCase().includes(term)) : rows;
@@ -37,12 +36,12 @@ async function crudPage(cfg) {
           .map(
             (r) => `<tr>${cfg.columns.map((c) => `<td class="${c.cls || ""}">${c.html(r)}</td>`).join("")}
             <td><div class="acts">
-              ${can("update") ? `<button class="btn ln sm" data-edit="${r.id}">Editar</button>` : ""}
-              ${can("delete") ? `<button class="btn ln sm" data-del="${r.id}">Eliminar</button>` : ""}
+              ${can("update") ? `<button class="btn ghost ic" data-edit="${r.id}" title="Editar">${icon("edit")}</button>` : ""}
+              ${can("delete") ? `<button class="btn ghost ic" data-del="${r.id}" title="Eliminar">${icon("trash")}</button>` : ""}
             </div></td></tr>`,
           )
           .join("")
-      : `<tr><td colspan="${cfg.columns.length + 1}" class="empty">Sin resultados.</td></tr>`;
+      : `<tr><td colspan="${cfg.columns.length + 1}" class="empty"><b>Sin resultados</b>Prueba con otra búsqueda.</td></tr>`;
     $("#count").textContent = `${list.length} de ${rows.length}`;
   };
   const refresh = async () => {
@@ -56,17 +55,12 @@ async function crudPage(cfg) {
   };
   if ($("#new")) $("#new").onclick = () => openForm(null);
   $("#rows").onclick = async (e) => {
-    const edit = e.target.dataset.edit,
-      del = e.target.dataset.del;
-    if (edit) openForm(rows.find((r) => r.id == edit));
-    if (del && confirm("¿Eliminar este registro? No se puede deshacer.")) {
-      try {
-        await AdminApi.del(`${cfg.path}/${del}`);
-        toast("Eliminado");
-        refresh();
-      } catch (err) {
-        toast(err.message, true);
-      }
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.edit) openForm(rows.find((r) => r.id == b.dataset.edit));
+    if (b.dataset.del && (await confirmBox("¿Eliminar?", "Esta acción no se puede deshacer."))) {
+      await run(() => AdminApi.del(`${cfg.path}/${b.dataset.del}`), "Eliminado").catch(() => {});
+      refresh();
     }
   };
 
@@ -74,44 +68,24 @@ async function crudPage(cfg) {
   const options = (f) => (typeof f.options === "function" ? f.options() : f.options || []);
   const fieldHTML = (f, v) => {
     const req = f.required ? " required" : "";
-    const wrap = (inner, cls = "") =>
-      `<label class="${cls}${f.full ? " full" : ""}">${inner}${f.hint ? `<span class="mu">${f.hint}</span>` : ""}<span class="ferr" data-err="${f.name}"></span></label>`;
-    switch (f.type) {
-      case "checkbox":
-        return wrap(`<span><input type="checkbox" name="${f.name}"${v ? " checked" : ""}> ${f.label}</span>`, "chk");
-      case "textarea":
-        return wrap(`${f.label}<textarea name="${f.name}"${req}>${esc(v)}</textarea>`);
-      case "select":
-        return wrap(
-          `${f.label}<select name="${f.name}">${options(f)
-            .map((o) => `<option value="${esc(o.value)}"${String(o.value) === String(v ?? "") ? " selected" : ""}>${esc(o.label)}</option>`)
-            .join("")}</select>`,
-        );
-      case "multi":
-        return wrap(
-          `${f.label}<div class="multi">${options(f)
-            .map((o) => `<label><input type="checkbox" name="${f.name}" value="${o.value}"${(v || []).includes(o.value) ? " checked" : ""}> ${esc(o.label)}</label>`)
-            .join("")}</div>`,
-        );
-      case "datalist":
-        return wrap(
-          `${f.label}<input name="${f.name}" value="${esc(v)}" list="dl-${f.name}"><datalist id="dl-${f.name}">${options(f)
-            .map((o) => `<option value="${esc(o.label)}">`)
-            .join("")}</datalist>`,
-        );
-      case "file":
-        return wrap(`${f.label}<input type="file" name="${f.name}" accept="image/jpeg,image/png,image/webp"${req}>`);
-      default:
-        return wrap(`${f.label}<input type="${f.type || "text"}" name="${f.name}" value="${esc(v)}"${f.type === "number" ? ' step="any" min="0"' : ""}${req}>`);
-    }
+    const err = `<span class="ferr" data-err="${f.name}"></span>`;
+    const hint = f.hint ? `<span class="hint">${f.hint}</span>` : "";
+    if (f.type === "switch") return `<label class="sw"><input type="checkbox" name="${f.name}"${v ? " checked" : ""}> ${f.label}</label>`;
+    let input;
+    if (f.type === "textarea") input = `<textarea name="${f.name}"${req}>${esc(v)}</textarea>`;
+    else if (f.type === "select")
+      input = `<select name="${f.name}">${options(f)
+        .map((o) => `<option value="${esc(o.value)}"${String(o.value) === String(v ?? "") ? " selected" : ""}>${esc(o.label)}</option>`)
+        .join("")}</select>`;
+    else if (f.type === "file") input = `<input type="file" name="${f.name}" accept="image/jpeg,image/png,image/webp"${req}>`;
+    else input = `<input type="${f.type || "text"}" name="${f.name}" value="${esc(v)}"${f.type === "number" ? ' step="any" min="0"' : ""}${req}>`;
+    return `<label class="f">${f.label}${input}${hint}${err}</label>`;
   };
   const readForm = (form, fields) => {
     const out = {};
     fields.forEach((f) => {
-      if (f.type === "checkbox") out[f.name] = form.elements[f.name].checked;
-      else if (f.type === "multi") out[f.name] = [...form.querySelectorAll(`[name="${f.name}"]:checked`)].map((x) => +x.value);
-      else if (f.type === "file") out[f.name] = form.elements[f.name].files[0] || null;
-      else out[f.name] = form.elements[f.name].value;
+      const el = form.elements[f.name];
+      out[f.name] = f.type === "switch" ? el.checked : f.type === "file" ? el.files[0] || null : el.value;
     });
     return out;
   };
@@ -119,26 +93,27 @@ async function crudPage(cfg) {
   function openForm(row) {
     const isNew = !row;
     const fields = cfg.fields.filter((f) => !(f.type === "file" && !isNew));
-    const values = row ? (cfg.toForm ? cfg.toForm(row) : row) : cfg.defaults || {};
+    const values = row || cfg.defaults || {};
     const dlg = $("#dlg");
-    dlg.innerHTML = `<form method="dialog" novalidate>
-        <h2>${isNew ? "Agregar" : "Editar"} · ${esc(cfg.singular || cfg.title)}</h2>
-        ${fields.map((f) => fieldHTML(f, values[f.name])).join("")}
-        <div class="full" id="extra"></div>
-        <p class="err" id="ferr"></p>
-        <div class="foot"><button type="button" class="btn ln" id="cancel">Cerrar</button><button class="btn red" id="save">Guardar</button></div>
+    const half = (f) => !f.full && f.type !== "switch" && f.type !== "textarea";
+    dlg.innerHTML = `<form class="stack" style="display:contents" novalidate>
+        <div class="dh"><h2>${isNew ? "Agregar" : "Editar"} ${esc((cfg.singular || cfg.title).toLowerCase())}</h2><button type="button" class="btn ghost ic" data-close>${icon("x")}</button></div>
+        <div class="db">
+          <div class="sec"><div class="row2">${fields.filter(half).map((f) => fieldHTML(f, values[f.name])).join("")}</div>
+          ${fields.filter((f) => !half(f)).map((f) => fieldHTML(f, values[f.name])).join("")}</div>
+          <div class="sec" id="extra"${cfg.extra ? "" : " hidden"}></div>
+        </div>
+        <div class="df"><p class="err" id="ferr"></p><button type="button" class="btn ln" data-close>Cancelar</button><button class="btn red" id="save">Guardar</button></div>
       </form>`;
     const form = $("form", dlg);
-    $("#cancel", dlg).onclick = () => dlg.close();
-    if (!isNew && cfg.extra) cfg.extra(row, $("#extra", dlg), refresh);
-    else if (isNew && cfg.extra) $("#extra", dlg).innerHTML = `<p class="mu">Guarda primero para poder agregar imágenes.</p>`;
+    $$("[data-close]", dlg).forEach((b) => (b.onclick = () => dlg.close()));
+    if (cfg.extra) isNew ? ($("#extra", dlg).innerHTML = `<p class="hint">Guarda primero para poder agregar imágenes.</p>`) : cfg.extra(row, $("#extra", dlg), refresh);
 
     form.onsubmit = async (e) => {
       e.preventDefault();
-      dlg.querySelectorAll("[data-err]").forEach((x) => (x.textContent = ""));
+      $$("[data-err]", dlg).forEach((x) => (x.textContent = ""));
       $("#ferr", dlg).textContent = "";
-      const vals = readForm(form, fields);
-      let body = cfg.toPayload ? cfg.toPayload(vals) : vals;
+      let body = cfg.toPayload ? cfg.toPayload(readForm(form, fields)) : readForm(form, fields);
       if (isNew && cfg.multipartCreate) {
         const fd = new FormData();
         Object.entries(body).forEach(([k, v]) => v !== null && v !== undefined && fd.append(k, typeof v === "boolean" ? (v ? "1" : "0") : v));
@@ -168,34 +143,28 @@ async function crudPage(cfg) {
   return { refresh, user };
 }
 
-// Galería de imágenes reutilizable (fotos de producto, imágenes de banner…)
-// items: [{ id, url }] · onUpload(file) · onDelete(id) · onMain(id) opcional
-function imageManager(el, { title, items, onUpload, onDelete, onMain }) {
-  el.innerHTML = `<h3>${title}</h3>
+// Galería de imágenes reutilizable (fotos de producto, logo, imágenes de banner…)
+// items: [{ id, url }] · onUpload(file) · onDelete(id) opcional · onMain(id) opcional
+function imageManager(el, { title, hint, items, onUpload, onDelete, onMain, single }) {
+  el.innerHTML = `<h3>${icon("image")} ${title}</h3>${hint ? `<p class="hint" style="margin:-6px 0 0">${hint}</p>` : ""}
     <div class="gallery">${items
       .map(
-        (it, k) => `<figure class="${k === 0 && onMain ? "main" : ""}"><img src="${SITE + esc(it.url)}" alt="">
-          <figcaption>${onMain && k ? `<button type="button" class="btn ln" data-main="${it.id}">Principal</button>` : ""}${onDelete ? `<button type="button" class="btn ln" data-rm="${it.id}">Quitar</button>` : ""}</figcaption></figure>`,
+        (it, k) => `<figure class="${k === 0 && onMain ? "main" : ""}"><img src="${esc(img(it.url))}" alt="">
+          ${k === 0 && onMain ? '<span class="tag">Principal</span>' : ""}
+          <div class="ov">${onMain && k ? `<button type="button" data-main="${it.id}">Principal</button>` : ""}${onDelete ? `<button type="button" data-rm="${it.id}">Quitar</button>` : ""}</div></figure>`,
       )
-      .join("") || '<p class="mu">Sin imágenes.</p>'}</div>
-    <p><label class="btn ln sm">Subir imagen <input type="file" accept="image/jpeg,image/png,image/webp" hidden></label> <span class="mu">JPG, PNG o WEBP · máx. 5 MB</span></p>`;
-  const run = async (fn) => {
-    try {
-      await fn();
-      toast("Listo");
-    } catch (err) {
-      toast(err.message, true);
-    }
+      .join("")}${single && items.length ? "" : ""}<div class="drop">${icon("camera")}<span>${single && items.length ? "Cambiar" : "Subir imagen"}</span><small>JPG, PNG o WEBP · 5 MB</small></div></div>`;
+  const busy = (on) => (el.style.opacity = on ? ".55" : "");
+  const act = async (fn) => {
+    busy(true);
+    await run(fn).catch(() => {});
+    busy(false);
   };
-  $("input[type=file]", el).onchange = (e) => e.target.files[0] && run(() => onUpload(e.target.files[0]));
-  el.onclick = (e) => {
-    if (e.target.dataset.rm && confirm("¿Quitar esta imagen?")) run(() => onDelete(+e.target.dataset.rm));
-    if (e.target.dataset.main) run(() => onMain(+e.target.dataset.main));
+  dropZone($(".drop", el), (file) => act(() => onUpload(file)));
+  $(".gallery", el).onclick = async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.rm && (await confirmBox("¿Quitar imagen?", "La imagen se borrará de este registro.", "Quitar"))) act(() => onDelete(+b.dataset.rm));
+    if (b.dataset.main) act(() => onMain(+b.dataset.main));
   };
 }
-const fileForm = (file, extra = {}) => {
-  const fd = new FormData();
-  fd.append("image", file);
-  Object.entries(extra).forEach(([k, v]) => fd.append(k, v));
-  return fd;
-};

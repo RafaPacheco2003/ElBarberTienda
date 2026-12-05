@@ -10,6 +10,8 @@ final class HeroValidator extends Validator
 {
     public const TYPES = ['video', 'products', 'event'];
     public const THEMES = ['default', 'red'];
+    public const LAYOUTS = ['text-left', 'text-right', 'text-center'];
+    public const TITLE_SIZES = ['sm', 'md', 'lg'];
 
     protected function rules(): void
     {
@@ -24,6 +26,13 @@ final class HeroValidator extends Validator
         $this->integer('ctaCategoryId', false);
         $this->boolean('showWhatsappButton');
         $this->in('theme', self::THEMES, 'default');
+        $this->in('layout', self::LAYOUTS, 'text-left');
+        $this->in('titleSize', self::TITLE_SIZES, 'lg');
+        $this->hexColor('backgroundColor');
+        $this->hexColor('accentColor');
+        $this->hexColor('textColor');
+        $this->intRange('backgroundDim', 0, 95, 65);
+        $this->boolean('backgroundBlur', true);
         $this->integer('eventId', false);
         $this->integer('sortOrder', false);
         $this->boolean('isActive', true);

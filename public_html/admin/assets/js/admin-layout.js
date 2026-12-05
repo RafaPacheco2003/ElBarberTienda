@@ -1,30 +1,133 @@
 // ============================================================
-// ADMIN-LAYOUT.JS — Revisa la sesión, dibuja el menú lateral según
-// los permisos del usuario y ofrece avisos (toast) y escape de HTML.
+// ADMIN-LAYOUT.JS — Sesión, menú lateral con permisos, íconos,
+// avisos (toast), confirmaciones y ayudas comunes del panel.
 // ============================================================
 const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (t) =>
   String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SITE = "../"; // las rutas de imágenes de la BD son relativas a la raíz del sitio
+const img = (url) => (url ? SITE + url : "");
+
+// ---------- Íconos (trazos SVG) ----------
+const ICONS = {
+  home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  layout: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',
+  users: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.8 8.4 2 12 2 12s4 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  up: '<path d="m6 15 6-6 6 6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  camera: '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.8-4.4 4.2 1.1 6.1L12 16.8 6.5 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>',
+  dollar: '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  logout: '<path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4M16 17l5-5-5-5M21 12H9"/>',
+  back: '<path d="m15 18-6-6 6-6"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  monitor: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+};
+const icon = (name, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 
 const NAV = [
-  { href: "index.html", label: "Inicio" },
-  { href: "products.html", label: "Productos", perm: "products.view" },
-  { href: "categories.html", label: "Categorías", perm: "categories.manage" },
-  { href: "brands.html", label: "Marcas", perm: "brands.manage" },
-  { href: "hero.html", label: "Carrusel portada", perm: "hero.manage" },
-  { href: "clients.html", label: "Fotos de clientes", perm: "clients.manage" },
+  { href: "index.html", label: "Inicio", icon: "home" },
+  { href: "products.html", label: "Productos", icon: "box", perm: "products.view" },
+  { href: "categories.html", label: "Categorías", icon: "folder", perm: "categories.manage" },
+  { href: "brands.html", label: "Marcas", icon: "tag", perm: "brands.manage" },
+  { href: "hero.html", label: "Portada", icon: "layout", perm: "hero.manage" },
+  { href: "clients.html", label: "Clientes", icon: "users", perm: "clients.manage" },
 ];
 
+// ---------- Avisos ----------
 function toast(text, bad = false) {
   let t = $("#toast");
-  if (!t) document.body.insertAdjacentHTML("beforeend", '<div id="toast"></div>'), (t = $("#toast"));
-  t.textContent = text;
+  if (!t) document.body.insertAdjacentHTML("beforeend", '<div id="toast" role="status"></div>'), (t = $("#toast"));
+  t.innerHTML = icon(bad ? "x" : "check") + esc(text);
   t.className = "on" + (bad ? " bad" : "");
   clearTimeout(t._h);
-  t._h = setTimeout(() => (t.className = ""), 3000);
+  t._h = setTimeout(() => (t.className = ""), 2800);
 }
 
+// Ventana de confirmación (en lugar del confirm() del navegador). Devuelve una promesa true/false.
+function confirmBox(title, text, okLabel = "Eliminar") {
+  return new Promise((resolve) => {
+    const d = document.createElement("dialog");
+    d.className = "modal";
+    d.innerHTML = `<div class="mb"><h2>${esc(title)}</h2><p>${esc(text)}</p></div>
+      <div class="df"><button class="btn ln" value="no">Cancelar</button><button class="btn red" value="yes">${esc(okLabel)}</button></div>`;
+    document.body.append(d);
+    d.onclick = (e) => {
+      const v = e.target.closest("button")?.value;
+      if (v || e.target === d) d.close(v || "no");
+    };
+    d.onclose = () => {
+      resolve(d.returnValue === "yes");
+      d.remove();
+    };
+    d.showModal();
+    $("button[value=yes]", d).focus();
+  });
+}
+
+// ---------- Ayudas ----------
+const money = (n) => (n == null ? "" : "$" + Number(n).toLocaleString("es-MX"));
+const params = () => Object.fromEntries(new URLSearchParams(location.search));
+const setParams = (obj) => {
+  const q = new URLSearchParams(Object.entries(obj).filter(([, v]) => v !== "" && v != null && v !== false));
+  history.replaceState(null, "", q.toString() ? "?" + q : location.pathname);
+};
+function timeAgo(dateText) {
+  const s = (Date.now() - new Date(dateText.replace(" ", "T") + "Z").getTime()) / 1000;
+  if (s < 60) return "hace un momento";
+  if (s < 3600) return `hace ${Math.floor(s / 60)} min`;
+  if (s < 86400) return `hace ${Math.floor(s / 3600)} h`;
+  if (s < 86400 * 30) return `hace ${Math.floor(s / 86400)} d`;
+  return new Date(dateText.replace(" ", "T")).toLocaleDateString("es-MX");
+}
+// Ejecuta una acción mostrando el resultado en un aviso
+async function run(fn, okText = "Listo") {
+  try {
+    const r = await fn();
+    if (okText) toast(okText);
+    return r;
+  } catch (err) {
+    toast(err.message, true);
+    throw err;
+  }
+}
+// Cuadro para soltar o elegir una imagen
+function dropZone(el, onFile) {
+  const input = Object.assign(document.createElement("input"), { type: "file", accept: "image/jpeg,image/png,image/webp", hidden: true });
+  el.append(input);
+  el.onclick = (e) => e.target !== input && input.click();
+  input.onchange = () => input.files[0] && onFile(input.files[0]);
+  el.ondragover = (e) => (e.preventDefault(), el.classList.add("over"));
+  el.ondragleave = () => el.classList.remove("over");
+  el.ondrop = (e) => {
+    e.preventDefault();
+    el.classList.remove("over");
+    if (e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]);
+  };
+}
+const fileForm = (file, extra = {}) => {
+  const fd = new FormData();
+  fd.append("image", file);
+  Object.entries(extra).forEach(([k, v]) => fd.append(k, v));
+  return fd;
+};
+
+// ---------- Sesión y menú ----------
 // Devuelve el usuario con sus permisos; si no hay sesión manda a login.html
 async function requireUser() {
   const { user, csrfToken } = await AdminApi.get("auth/me");
@@ -32,12 +135,13 @@ async function requireUser() {
   const page = location.pathname.split("/").pop() || "index.html";
   const can = (p) => !p || user.permissions.includes(p);
   $("#side").innerHTML =
-    `<div class="logo"><img src="../assets/images/logo/logo.png" alt=""> EL BARBER · PANEL</div>` +
+    `<div class="logo"><img src="../assets/images/logo/logo.png" alt=""><div>EL BARBER<small>PANEL</small></div></div>` +
     NAV.filter((n) => can(n.perm))
-      .map((n) => `<a href="${n.href}"${n.href === page ? ' class="on"' : ""}>${n.label}</a>`)
+      .map((n) => `<a href="${n.href}"${n.href === page ? ' class="on"' : ""}>${icon(n.icon)}<span>${n.label}</span></a>`)
       .join("") +
-    `<a href="../" target="_blank">Ver sitio ↗</a>` +
-    `<div class="who">${esc(user.name)}<br><span>${esc(user.role)}</span><button class="btn ln sm" id="logout">Cerrar sesión</button></div>`;
+    `<div class="sep"></div><a href="../" target="_blank">${icon("ext")}<span>Ver tienda</span></a>` +
+    `<div class="who"><div class="av">${esc(user.name.charAt(0))}</div><div><b>${esc(user.name)}</b><span>${esc(user.role)}</span></div>
+      <button id="logout" title="Cerrar sesión">${icon("logout")}</button></div>`;
   $("#logout").onclick = async () => {
     await AdminApi.post("auth/logout").catch(() => {});
     location.href = "login.html";

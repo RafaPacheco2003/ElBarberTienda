@@ -207,7 +207,7 @@ header.mopen .mnu span:nth-child(3) { transform: translateY(-7px) rotate(-45deg)
 .sbg {
   position: absolute; inset: -40px;
   background: center / cover no-repeat;
-  filter: blur(18px) brightness(0.35);
+  filter: blur(var(--hx-blur, 18px)) brightness(var(--hx-bright, 0.35));
 }
 .sin { position: relative; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 40px; }
 .stx { max-width: 560px; }
@@ -229,6 +229,20 @@ header.mopen .mnu span:nth-child(3) { transform: translateY(-7px) rotate(-45deg)
 .stx em { font-style: normal; color: var(--red); }
 .stx p { margin: 20px 0 28px; max-width: 460px; color: #cfcfcf; font-size: 17px; }
 .hb { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Diseño elegido en el panel (sin opciones = diseño original) */
+.slide.hx-bg { background: var(--hx-bg); }
+.slide.hx-accent .stx em { color: var(--hx-accent); }
+.slide.hx-accent .stx small { background: var(--hx-accent); }
+.slide.hx-text .stx, .slide.hx-text .stx p { color: var(--hx-text); }
+.slide.hx-md .stx h1, .slide.hx-md .stx h2 { font-size: clamp(38px, 5.4vw, 70px); }
+.slide.hx-sm .stx h1, .slide.hx-sm .stx h2 { font-size: clamp(32px, 4.2vw, 54px); }
+.slide.hx-right .sin { flex-direction: row-reverse; }
+.slide.hx-center .sin { justify-content: center; text-align: center; }
+.slide.hx-center .stx { margin-inline: auto; }
+.slide.hx-center .stx p { margin-inline: auto; }
+.slide.hx-center .hb { justify-content: center; }
+.slide.hx-center .pk, .slide.hx-center .pst, .slide.hx-center .hv { display: none; }
 
 /* Banner con video */
 .hv {
@@ -724,6 +738,8 @@ body.wab-open #up { opacity: 0; pointer-events: none; }
   .slides { height: auto; min-height: 640px; }
   .slide { align-items: flex-start; padding-block: 36px 60px; }
   .sin { flex-direction: column; align-items: flex-start; gap: 28px; }
+  .slide.hx-right .sin { flex-direction: column; }
+  .slide.hx-center .sin { align-items: center; }
   .stx p { font-size: 15px; margin: 14px 0 20px; }
   /* Banner del video: en móvil el video ocupa todo el banner y el texto va encima */
   .s-video { align-items: flex-end; }

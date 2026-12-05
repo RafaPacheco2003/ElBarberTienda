@@ -24,7 +24,8 @@ spl_autoload_register(static function (string $class): void {
 
 $configFile = BASE_PATH . '/config/config.php';
 if (!is_file($configFile)) {
-    throw new RuntimeException('Falta config/config.php (cópialo de config/config.example.php).');
+    // Se muestra la ruta exacta para saber en qué carpeta del servidor crear el archivo
+    throw new RuntimeException("Falta config/config.php. Créalo aquí: {$configFile}");
 }
 
 $config = new Config(require $configFile);

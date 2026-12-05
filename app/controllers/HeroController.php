@@ -40,6 +40,16 @@ final class HeroController
         return Response::noContent();
     }
 
+    public function reorder(Request $request): Response
+    {
+        return Response::json($this->hero->reorder($request->input('ids')));
+    }
+
+    public function removeBackground(Request $request): Response
+    {
+        return Response::json($this->hero->removeBackground($request->intParam('id')));
+    }
+
     public function uploadBackground(Request $request): Response
     {
         return Response::json($this->hero->uploadBackground($request->intParam('id'), $request->file('image')));

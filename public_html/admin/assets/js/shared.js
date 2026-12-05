@@ -1,5 +1,5 @@
 // Ayudas compartidas por las páginas del panel
-const yesNo = (v) => (v ? '<span class="pill on">Visible</span>' : '<span class="pill off">Oculto</span>');
-const thumb = (url) => (url ? `<img class="th" src="${SITE + esc(url)}" alt="">` : '<img class="th" alt="">');
-const priceText = (n) => (n == null ? '<span class="mu">Consultar</span>' : "$" + n.toLocaleString("es-MX"));
+const badge = (v, on = "Visible", off = "Oculto") => (v ? `<span class="pill on">${on}</span>` : `<span class="pill off">${off}</span>`);
+const thumb = (url) => (url ? `<img class="th" src="${esc(img(url))}" alt="" loading="lazy">` : '<span class="th ph-img"></span>');
+const priceText = (n) => (n == null ? '<span class="pill warn">Consultar</span>' : `<b>${money(n)}</b>`);
 const numOrNull = (v) => (v === "" || v == null ? null : +v);

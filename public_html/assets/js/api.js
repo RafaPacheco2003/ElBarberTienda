@@ -8,7 +8,7 @@ const LOGO = "assets/images/logo/logo.png";
 
 // Datos de la página (se llenan en loadSiteData)
 let P = [], // productos: { id, c sección, n nombre, b marca, t tipo, p precio, i foto, imgs, d descripción, f destacado, po precio antes }
-  SECS = [], // secciones en orden: { n nombre, app producto de aplicación, line línea de una marca }
+  SECS = [], // secciones en orden: { n nombre, app producto de aplicación, sub subcategoría (va con sangría) }
   BR = [], // marcas de la franja: { n nombre, i logo, l fondo blanco }
   BANNERS = [], // "Compra por categoría": { c sección, t título, img foto, w ancho }
   HERO = [], // banners del carrusel
@@ -43,7 +43,7 @@ async function loadSiteData() {
 
   SECS = categories
     .filter((c) => !isParent(c))
-    .map((c) => ({ n: c.name, app: !!parent && c.parentId === parent.id, line: c.brandId != null }));
+    .map((c) => ({ n: c.name, app: !!parent && c.parentId === parent.id, sub: c.parentId != null }));
   secApp = Object.fromEntries(SECS.map((s) => [s.n, s.app]));
 
   P = products.map((p) => {

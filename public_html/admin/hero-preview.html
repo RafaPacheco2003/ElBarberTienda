@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<!-- Vista previa del carrusel para el panel: usa los MISMOS estilos y el MISMO hero.js de la tienda -->
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css?v=14">
+<style>
+  html, body { margin: 0; background: #0b0b0b; overflow: hidden; }
+  .sarr, .dots { display: none; }
+  /* sin animaciones de entrada: el texto se ve de inmediato mientras se edita */
+  .slide, .stx > *, .pk img { transition: none !important; }
+</style>
+</head>
+<body>
+<div id="home"><section class="hero" id="inicio"><div class="slides" id="slides"></div><div class="dots" id="dots"></div></section></div>
+<script src="assets/js/utils.js?v=2"></script>
+<script src="assets/js/hero.js?v=2"></script>
+<script>
+  var EVENTS = [];
+  // El panel llama show(banner, eventos) y recibe la altura del carrusel
+  window.show = function (slide, events) {
+    EVENTS = events || [];
+    document.getElementById("slides").innerHTML = slideHTML(slide, 0);
+    var el = document.querySelector("#slides .slide");
+    if (el) el.classList.add("on");
+    if (slide.type === "video" && slide.videoUrl) initHeroVideo(slide);
+    return document.querySelector(".hero").offsetHeight;
+  };
+  window.previewReady = true;
+</script>
+</body>
+</html>

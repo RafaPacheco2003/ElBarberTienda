@@ -33,18 +33,38 @@ const slideButtons = (s) => {
 const slideText = (s, k) =>
   `<div class="stx">${s.eyebrow ? `<small>${esc(s.eyebrow)}</small>` : ""}${slideTitle(s, k)}${s.body ? `<p>${esc(s.body)}</p>` : ""}${slideButtons(s)}</div>`;
 const slideBg = (url) => (url ? `<div class="sbg" style="background-image:url('${esc(url)}')"></div>` : "");
+// Diseño elegido en el panel: posición del texto, tamaño del título, colores y fondo.
+// Con los valores por defecto el banner se ve igual que el diseño original.
+const slideDesign = (s) => {
+  const cls = [
+    s.layout === "text-right" ? "hx-right" : s.layout === "text-center" ? "hx-center" : "",
+    s.titleSize === "md" ? "hx-md" : s.titleSize === "sm" ? "hx-sm" : "",
+    s.backgroundColor ? "hx-bg" : "",
+    s.accentColor ? "hx-accent" : "",
+    s.textColor ? "hx-text" : "",
+  ].filter(Boolean);
+  const vars = [
+    `--hx-bright:${(100 - (s.backgroundDim ?? 65)) / 100}`,
+    `--hx-blur:${s.backgroundBlur === false ? 0 : 18}px`,
+    s.backgroundColor && `--hx-bg:${s.backgroundColor}`,
+    s.accentColor && `--hx-accent:${s.accentColor}`,
+    s.textColor && `--hx-text:${s.textColor}`,
+  ].filter(Boolean);
+  return { cls: cls.map((c) => " " + c).join(""), style: ` style="${esc(vars.join(";"))}"` };
+};
 // HTML de un banner según su tipo
 function slideHTML(s, k) {
-  const on = k === 0 ? " on" : "";
+  const on = (k === 0 ? " on" : "") + slideDesign(s).cls,
+    st = slideDesign(s).style;
   if (s.type === "video")
-    return `<div class="slide s-video${on}">${slideBg(s.backgroundUrl)}<div class="wrap sin">${slideText(s, k)}<div class="hv" id="vbox"></div></div></div>`;
+    return `<div class="slide s-video${on}"${st}>${slideBg(s.backgroundUrl)}<div class="wrap sin">${slideText(s, k)}<div class="hv" id="vbox"></div></div></div>`;
   if (s.type === "event") {
     const ev = EVENTS.find((e) => e.id === s.eventId);
     if (!ev) return ""; // el evento ya pasó o está oculto
     const poster = s.backgroundUrl || ev.posterUrl;
-    return `<div class="slide s-ev${on}">${slideBg(poster)}<div class="wrap sin">${slideText(s, k)}${ev.posterUrl ? `<div class="pst"><img src="${esc(ev.posterUrl)}" alt="${esc(`Cartel ${ev.title} ${ev.subtitle || ""}`.trim())}"></div>` : ""}</div></div>`;
+    return `<div class="slide s-ev${on}"${st}>${slideBg(poster)}<div class="wrap sin">${slideText(s, k)}${ev.posterUrl ? `<div class="pst"><img src="${esc(ev.posterUrl)}" alt="${esc(`Cartel ${ev.title} ${ev.subtitle || ""}`.trim())}"></div>` : ""}</div></div>`;
   }
-  return `<div class="slide s-prod${s.theme === "red" ? " s-red" : ""}${on}">${slideBg(s.backgroundUrl)}<div class="wrap sin">${slideText(s, k)}<div class="pk">${s.images.map((i) => `<img src="${esc(i.url)}" alt="${esc(i.alt || "")}">`).join("")}</div></div></div>`;
+  return `<div class="slide s-prod${s.theme === "red" ? " s-red" : ""}${on}"${st}>${slideBg(s.backgroundUrl)}<div class="wrap sin">${slideText(s, k)}<div class="pk">${s.images.map((i) => `<img src="${esc(i.url)}" alt="${esc(i.alt || "")}">`).join("")}</div></div></div>`;
 }
 function renderHero() {
   const video = HERO.find((s) => s.type === "video");

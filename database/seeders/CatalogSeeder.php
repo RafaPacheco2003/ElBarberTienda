@@ -23,7 +23,7 @@ final class CatalogSeeder
     public function run(array $data): void
     {
         $this->seedBrands($data['brands'], $data['products']);
-        $this->seedCategories($data['sections'], $data['products']);
+        $this->seedCategories($data['sections']);
         $this->seedTypes($data['products']);
         $this->seedProducts($data['products']);
         $this->seedBanners($data['banners']);
@@ -60,17 +60,16 @@ final class CatalogSeeder
         }
     }
 
-    private function seedCategories(array $sections, array $products): void
+    private function seedCategories(array $sections): void
     {
-        $insert = $this->pdo->prepare('INSERT INTO categories (parent_id, brand_id, slug, name, sort_order) VALUES (?, ?, ?, ?, ?)');
-        $insert->execute([null, null, Str::slug(self::APP_CATEGORY), self::APP_CATEGORY, 0]);
+        $insert = $this->pdo->prepare('INSERT INTO categories (parent_id, slug, name, sort_order) VALUES (?, ?, ?, ?)');
+        $insert->execute([null, Str::slug(self::APP_CATEGORY), self::APP_CATEGORY, 0]);
         $appId = (int) $this->pdo->lastInsertId();
         $this->categoryIds[self::APP_CATEGORY] = $appId;
 
         foreach ($sections as $order => $section) {
             $insert->execute([
                 $section['app'] ? $appId : null,
-                $section['app'] ? $this->lineBrand($section['name'], $products) : null,
                 Str::slug($section['name']),
                 $section['name'],
                 $order + 1,
@@ -79,17 +78,6 @@ final class CatalogSeeder
         }
     }
 
-    /** Si todos los productos de la sección son de una sola marca, la sección es la línea de esa marca. */
-    private function lineBrand(string $section, array $products): ?int
-    {
-        $brands = [];
-        foreach ($products as $product) {
-            if ($product['category'] === $section) {
-                $brands[implode(' / ', $product['brands'])] = true;
-            }
-        }
-        return count($brands) === 1 ? $this->brandId((string) array_key_first($brands)) : null;
-    }
 
     private function seedTypes(array $products): void
     {

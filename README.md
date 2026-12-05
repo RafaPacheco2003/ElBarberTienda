@@ -64,6 +64,12 @@ php database/seed.php --admin-email=tu@correo.com --admin-password='ContraseñaS
 3. En el servidor, `config/config.php` con `'debug' => false`. Si la BD está en el mismo hosting, el host puede ser `localhost`.
 4. `storage/logs/` y `public_html/uploads/` deben poder escribirse (permisos 755).
 
+### Migración pendiente
+
+`database/pending/005_drop_category_brand.sql` quita la columna `categories.brand_id`, que ya no se usa.
+Se aplica **después** de publicar el código nuevo (local y producción comparten la misma base de datos):
+muévela a `database/migrations/` y corre `php database/migrate.php`.
+
 ## API
 
 | Método | Ruta | Acceso |

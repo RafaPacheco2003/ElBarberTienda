@@ -12,7 +12,7 @@ final class CategoryValidator extends Validator
     {
         $this->string('name', true, 100);
         $this->integer('parentId', false);
-        $this->integer('brandId', false);
+        $this->boolean('useProductImage', true);
         $this->integer('sortOrder', false);
         $this->boolean('isActive', true);
     }

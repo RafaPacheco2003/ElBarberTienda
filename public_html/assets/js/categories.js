@@ -6,7 +6,7 @@
 const cats = () => SECS.map((s) => s.n);
 // Cuántos productos tiene una sección ("Todos", "APP" o el nombre)
 const countIn = (k) => (k === "Todos" ? P.length : k === "APP" ? P.filter(inApp).length : P.filter((p) => p.c === k).length);
-// Menú lateral de categorías (las líneas de marca van con sangría)
+// Menú lateral de categorías (las subcategorías van con sangría)
 function menu() {
   const bt = (k, l, c) =>
     `<button class="cat ${c || ""}" data-c="${esc(k)}" aria-pressed="${k === cat}">${esc(l)}<small>${countIn(k)}</small></button>`;
@@ -14,7 +14,7 @@ function menu() {
     `<h3>Categorías</h3>` +
     bt("Todos", "Todos") +
     bt("APP", "Productos de aplicación") +
-    SECS.map((s) => bt(s.n, s.n, s.line ? "in2" : "")).join("");
+    SECS.map((s) => bt(s.n, s.n, s.sub ? "in2" : "")).join("");
 }
 // Banners de "Compra por categoría" (tabla category_banners)
 function home() {

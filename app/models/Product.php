@@ -23,7 +23,9 @@ final class Product
         private readonly array $category,
         private readonly ?array $type,
         private readonly array $brands,
-        private readonly array $images
+        private readonly array $images,
+        private readonly string $createdAt,
+        private readonly string $updatedAt
     ) {
     }
 
@@ -42,7 +44,9 @@ final class Product
             ['id' => (int) $row['category_id'], 'name' => $row['category_name']],
             $row['product_type_id'] !== null ? ['id' => (int) $row['product_type_id'], 'name' => $row['type_name']] : null,
             $brands,
-            $images
+            $images,
+            $row['created_at'],
+            $row['updated_at']
         );
     }
 
@@ -73,6 +77,8 @@ final class Product
             'type'           => $this->type,
             'brands'         => $this->brands,
             'images'         => array_map(static fn (ProductImage $i) => $i->toArray(), $this->images),
+            'createdAt'      => $this->createdAt,
+            'updatedAt'      => $this->updatedAt,
         ];
     }
 }

@@ -13,7 +13,8 @@ final class HeroRepository extends Repository
     protected const TABLE = 'hero_slides';
     protected const COLUMNS = [
         'type', 'eyebrow', 'title', 'title_highlight', 'body', 'video_url', 'cta_label', 'cta_url',
-        'cta_category_id', 'show_whatsapp_button', 'theme', 'event_id', 'sort_order', 'is_active',
+        'cta_category_id', 'show_whatsapp_button', 'theme', 'layout', 'title_size', 'background_color',
+        'accent_color', 'text_color', 'background_dim', 'background_blur', 'event_id', 'sort_order', 'is_active',
     ];
 
     /** @return Hero[] */
@@ -50,6 +51,21 @@ final class HeroRepository extends Repository
         $this->pdo->prepare('UPDATE hero_slides SET background_url = ? WHERE id = ?')->execute([$url, $id]);
     }
 
+
+    /** @return int[] */
+    public function allIds(): array
+    {
+        return array_map('intval', $this->pdo->query('SELECT id FROM hero_slides')->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    /** @param int[] $ids en el nuevo orden */
+    public function reorder(array $ids): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE hero_slides SET sort_order = ? WHERE id = ?');
+        foreach (array_values($ids) as $order => $id) {
+            $stmt->execute([$order, $id]);
+        }
+    }
 
     public function findImageUrl(int $slideId, int $imageId): ?string
     {

@@ -9,7 +9,6 @@ use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Models\Category;
 use App\Models\CategoryBanner;
-use App\Repositories\BrandRepository;
 use App\Repositories\CategoryRepository;
 use App\Validators\CategoryValidator;
 
@@ -17,8 +16,8 @@ final class CategoryService
 {
     public function __construct(
         private readonly CategoryRepository $categories,
-        private readonly BrandRepository $brands,
-        private readonly CategoryValidator $validator
+        private readonly CategoryValidator $validator,
+        private readonly ImageService $images
     ) {
     }
 
@@ -57,6 +56,24 @@ final class CategoryService
             throw ValidationException::single('id', 'No se puede eliminar: tiene productos o subcategorías. Puedes ocultarla.');
         }
         $this->categories->delete($id);
+        $this->images->delete($category->imageUrl());
+    }
+
+    public function uploadImage(int $id, ?array $file): array
+    {
+        $category = $this->findOrFail($id);
+        $this->categories->updateImage($id, $this->images->store($file, 'categories'));
+        $this->images->delete($category->imageUrl());
+        return $this->findOrFail($id)->toArray();
+    }
+
+    /** Quita la imagen propia (vuelve a usar la del primer producto si está activado). */
+    public function removeImage(int $id): array
+    {
+        $category = $this->findOrFail($id);
+        $this->categories->updateImage($id, null);
+        $this->images->delete($category->imageUrl());
+        return $this->findOrFail($id)->toArray();
     }
 
     private function findOrFail(int $id): Category
@@ -72,17 +89,13 @@ final class CategoryService
         if ($data['parentId'] !== null) {
             $this->assertValidParent($data['parentId'], $id);
         }
-        if ($data['brandId'] !== null && $this->brands->find($data['brandId']) === null) {
-            throw ValidationException::single('brandId', 'La marca no existe.');
-        }
-
         return [
-            'parent_id'  => $data['parentId'],
-            'brand_id'   => $data['brandId'],
-            'slug'       => Str::uniqueSlug($data['name'], fn (string $s) => $this->categories->slugExists($s, $id)),
-            'name'       => $data['name'],
-            'sort_order' => $data['sortOrder'] ?? 0,
-            'is_active'  => $data['isActive'],
+            'parent_id'         => $data['parentId'],
+            'slug'              => Str::uniqueSlug($data['name'], fn (string $s) => $this->categories->slugExists($s, $id)),
+            'name'              => $data['name'],
+            'use_product_image' => $data['useProductImage'],
+            'sort_order'        => $data['sortOrder'] ?? 0,
+            'is_active'         => $data['isActive'],
         ];
     }
 

@@ -52,6 +52,8 @@ $router->get('/api/admin/categories', [CategoryController::class, 'adminIndex'],
 $router->post('/api/categories', [CategoryController::class, 'store'], ['auth:categories.manage', 'csrf']);
 $router->put('/api/categories/{id}', [CategoryController::class, 'update'], ['auth:categories.manage', 'csrf']);
 $router->delete('/api/categories/{id}', [CategoryController::class, 'destroy'], ['auth:categories.manage', 'csrf']);
+$router->post('/api/categories/{id}/image', [CategoryController::class, 'uploadImage'], ['auth:categories.manage', 'csrf']);
+$router->delete('/api/categories/{id}/image', [CategoryController::class, 'removeImage'], ['auth:categories.manage', 'csrf']);
 
 // ---------- Panel: marcas ----------
 $router->get('/api/admin/brands', [BrandController::class, 'adminIndex'], ['auth']);
@@ -63,9 +65,11 @@ $router->delete('/api/brands/{id}', [BrandController::class, 'destroy'], ['auth:
 // ---------- Panel: carrusel de portada ----------
 $router->get('/api/admin/hero-slides', [HeroController::class, 'adminIndex'], ['auth:hero.manage']);
 $router->post('/api/hero-slides', [HeroController::class, 'store'], ['auth:hero.manage', 'csrf']);
+$router->put('/api/hero-slides/order', [HeroController::class, 'reorder'], ['auth:hero.manage', 'csrf']);
 $router->put('/api/hero-slides/{id}', [HeroController::class, 'update'], ['auth:hero.manage', 'csrf']);
 $router->delete('/api/hero-slides/{id}', [HeroController::class, 'destroy'], ['auth:hero.manage', 'csrf']);
 $router->post('/api/hero-slides/{id}/background', [HeroController::class, 'uploadBackground'], ['auth:hero.manage', 'csrf']);
+$router->delete('/api/hero-slides/{id}/background', [HeroController::class, 'removeBackground'], ['auth:hero.manage', 'csrf']);
 $router->post('/api/hero-slides/{id}/images', [HeroController::class, 'storeImage'], ['auth:hero.manage', 'csrf']);
 $router->delete('/api/hero-slides/{id}/images/{imageId}', [HeroController::class, 'destroyImage'], ['auth:hero.manage', 'csrf']);
 
