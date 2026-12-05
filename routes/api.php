@@ -16,6 +16,7 @@ use App\Controllers\BrandController;
 use App\Controllers\CategoryController;
 use App\Controllers\ClientController;
 use App\Controllers\HeroController;
+use App\Controllers\LocationController;
 use App\Controllers\ProductController;
 use App\Controllers\SettingsController;
 use App\Controllers\SiteController;
@@ -33,6 +34,7 @@ $router->get('/api/clients', [ClientController::class, 'index']);
 $router->get('/api/settings', [SiteController::class, 'settings']);
 $router->get('/api/announcements', [SiteController::class, 'announcements']);
 $router->get('/api/events', [SiteController::class, 'events']);
+$router->get('/api/locations', [LocationController::class, 'index']);
 
 // ---------- Sesión del panel ----------
 $router->get('/api/auth/csrf', [AuthController::class, 'csrf']);
@@ -80,6 +82,12 @@ $router->get('/api/admin/clients', [ClientController::class, 'adminIndex'], ['au
 $router->post('/api/clients', [ClientController::class, 'store'], ['auth:clients.manage', 'csrf']);
 $router->put('/api/clients/{id}', [ClientController::class, 'update'], ['auth:clients.manage', 'csrf']);
 $router->delete('/api/clients/{id}', [ClientController::class, 'destroy'], ['auth:clients.manage', 'csrf']);
+
+// ---------- Panel: ubicaciones (mapas) ----------
+$router->get('/api/admin/locations', [LocationController::class, 'adminIndex'], ['auth:locations.manage']);
+$router->post('/api/locations', [LocationController::class, 'store'], ['auth:locations.manage', 'csrf']);
+$router->put('/api/locations/{id}', [LocationController::class, 'update'], ['auth:locations.manage', 'csrf']);
+$router->delete('/api/locations/{id}', [LocationController::class, 'destroy'], ['auth:locations.manage', 'csrf']);
 
 // ---------- Panel: configuración (WhatsApp, mensaje del carrito, logo y colores) ----------
 $router->get('/api/admin/settings', [SettingsController::class, 'show'], ['auth:settings.manage']);

@@ -65,7 +65,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <!-- Estilos -->
-<link rel="stylesheet" href="assets/css/styles.css?v=15">
+<link rel="stylesheet" href="assets/css/styles.css?v=16">
 <!-- Colores del tema activo (se guardan al visitar la tienda) para pintarlos antes de que cargue la página -->
 <script>try{var t=JSON.parse(localStorage.getItem("elbarber-theme")||"null");if(t)for(var k in t)document.documentElement.style.setProperty(k,t[k]);}catch(e){}</script>
 </head>
@@ -84,6 +84,7 @@
     <a href="#tienda" data-c="APP">Productos</a>
     <a href="#clientes">Clientes</a>
     <a href="#eventos">Eventos</a>
+    <a href="#ubicacion">Ubicación</a>
   </nav>
   <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="¿Qué estás buscando?" aria-label="Buscar"></div>
   <!-- Iniciar sesión (panel de administración) -->
@@ -142,6 +143,11 @@
 
   <!-- EVENTOS: cartel y detalles (tablas events, venues y participants) -->
   <section class="sec" id="eventos"><div class="evb"><div class="wrap evg" id="evg"></div></div></section>
+  <!-- UBICACIÓN: mapas de Google Maps (tabla locations; se editan en el panel → Ubicaciones) -->
+  <section class="sec wrap" id="ubicacion">
+    <div class="sh"><h2>Visítanos</h2></div>
+    <div class="loc" id="loc"></div>
+  </section>
 </main></div>
 
 <!-- ===== VISTA TIENDA (catálogo con filtros) ===== -->
@@ -164,7 +170,7 @@
 <footer>
 <div class="wrap fg">
   <div><div class="fbr"><img class="site-logo" src="assets/images/logo/logo.png" alt=""><b>EL BARBER</b></div><p>Distribuidora de insumos y productos para barbería en Mérida, Yucatán. Máquinas, colonias, texturizantes, capas, tijeras y más, desde 2021.</p><a class="btn wh" id="fwa">Escríbenos por WhatsApp</a></div>
-  <div><h3>Navegación</h3><a href="#inicio">Inicio</a><a href="#tienda" data-c="Todos">Tienda</a><a href="#clientes">Clientes</a><a href="#eventos">Eventos</a></div>
+  <div><h3>Navegación</h3><a href="#inicio">Inicio</a><a href="#tienda" data-c="Todos">Tienda</a><a href="#clientes">Clientes</a><a href="#eventos">Eventos</a><a href="#ubicacion">Ubicación</a></div>
   <div><h3>Secciones</h3><div id="fsec"></div></div>
 </div>
 <div class="fbot"><div class="wrap"><span>© 2026 El Barber. Todos los derechos reservados.</span><img class="axka" src="assets/images/partners/axka-powered-by.png" alt="Powered by AXKA Digital Service"></div></div>
@@ -186,14 +192,14 @@
 
 <!-- Scripts, en este orden: utilidades → API → módulos → arranque (main.js) -->
 <script src="assets/js/utils.js?v=1"></script>
-<script src="assets/js/api.js?v=3"></script>
+<script src="assets/js/api.js?v=4"></script>
 <script src="assets/js/products.js?v=1"></script>
-<script src="assets/js/categories.js?v=2"></script>
+<script src="assets/js/categories.js?v=3"></script>
 <script src="assets/js/brands.js?v=1"></script>
 <script src="assets/js/cart.js?v=2"></script>
 <script src="assets/js/hero.js?v=2"></script>
-<script src="assets/js/content.js?v=1"></script>
-<script src="assets/js/main.js?v=2"></script>
+<script src="assets/js/content.js?v=2"></script>
+<script src="assets/js/main.js?v=3"></script>
 
 <!-- Detector de versión nueva: si alguien dejó la página abierta en el celular
      y mientras tanto subiste cambios, al volver a la pestaña se recarga sola.

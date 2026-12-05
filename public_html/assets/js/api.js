@@ -14,13 +14,17 @@ let P = [], // productos: { id, c sección, n nombre, b marca, t tipo, p precio,
   HERO = [], // banners del carrusel
   CLIENTS = [], // fotos de clientes
   EVENTS = [], // eventos próximos
+  LOCATIONS = [], // ubicaciones con mapa
   ANNOUNCEMENTS = [], // textos de la barra roja
   WA_NUMBER = "",
   WA_MESSAGE = "Hola, quiero informes de sus productos.", // mensaje de los botones de WhatsApp
   CART_TEMPLATE = ""; // estructura del mensaje del carrito (panel → Configuración)
 
-// Ayudas para saber si un producto es de aplicación
-let secApp = {};
+// Ayudas para saber si un producto es de aplicación.
+// HAS_APP: existe una categoría que agrupa subcategorías ("APP"). Si no, "APP" apunta a la categoría APP_NAME.
+let secApp = {},
+  HAS_APP = false,
+  APP_NAME = "";
 const inApp = (p) => secApp[p.c];
 
 // GET a la API; si falla lanza un error
@@ -31,8 +35,11 @@ const apiGet = (path) =>
   });
 
 async function loadSiteData() {
-  const [products, categories, banners, brands, slides, clients, settings, announcements, events] = await Promise.all(
-    ["products", "categories", "category-banners", "brands", "hero-slides", "clients", "settings", "announcements", "events"].map(apiGet),
+  const [products, categories, banners, brands, slides, clients, settings, announcements, events, locations] = await Promise.all(
+    ["products", "categories", "category-banners", "brands", "hero-slides", "clients", "settings", "announcements", "events", "locations"].map((p) =>
+      // Si una sección opcional falla, la tienda sigue funcionando sin ella
+      p === "locations" ? apiGet(p).catch(() => []) : apiGet(p),
+    ),
   );
 
   // La categoría que agrupa a otras es "Productos de aplicación" (en la página se identifica como "APP")
@@ -70,6 +77,9 @@ async function loadSiteData() {
   HERO = slides.map((s) => ({ ...s, ctaKey: s.ctaCategoryId != null ? keyOf(s.ctaCategoryId) : null }));
   CLIENTS = clients;
   EVENTS = events;
+  LOCATIONS = locations;
+  HAS_APP = !!parent;
+  APP_NAME = parent ? parent.name : (categories.find((c) => c.slug === "productos-de-aplicacion") || {}).name || "";
   ANNOUNCEMENTS = announcements;
   WA_NUMBER = settings.whatsappNumber || "";
   WA_MESSAGE = settings.whatsappMessage || WA_MESSAGE;

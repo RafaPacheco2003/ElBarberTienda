@@ -430,6 +430,17 @@ Todas las tablas usan InnoDB y `utf8mb4_unicode_ci`.
 
 > El tema activo se guarda en `site_settings.active_theme_id` (uno solo a la vez). Si se elimina el tema activo, la tienda vuelve al original.
 
+#### `locations` — Ubicaciones (sección "Visítanos")
+| Columna | Tipo | N | Llave | Descripción |
+|---|---|---|---|---|
+| id | bigint | | PK | |
+| name | varchar(100) | | | Ej. "El Barber Distribuidora", "Sucursal Centro" |
+| address | varchar(255) | ✓ | | Se muestra y se usa para el botón "Cómo llegar" |
+| map_embed_url | varchar(1000) | | | Solo el `src` del código "Insertar un mapa" de Google Maps (`https://www.google.com/maps/embed?…`). Cualquier otra dirección se rechaza |
+| sort_order | int | | | |
+| is_active | tinyint(1) | | | |
+| created_at / updated_at | timestamp | | | |
+
 #### `announcements` — Barra roja de anuncios (rota cada 4 s)
 | Columna | Tipo | N | Llave | Descripción |
 |---|---|---|---|---|
@@ -540,6 +551,7 @@ Todas las tablas usan InnoDB y `utf8mb4_unicode_ci`.
 | Productos | `products.view`, `products.create`, `products.update`, `products.delete` |
 | Catálogo | `categories.manage`, `brands.manage` |
 | Contenido | `hero.manage`, `clients.manage` |
+| Contenido | `locations.manage` (ubicaciones y mapas) |
 | Sistema | `settings.manage` (logo, WhatsApp y colores) |
 
 | Rol | Permisos |

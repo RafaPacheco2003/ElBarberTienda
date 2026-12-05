@@ -38,6 +38,7 @@ const ICONS = {
   phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
   filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  pin: '<path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   chev: '<path d="m6 9 6 6 6-6"/>',
 };
@@ -52,6 +53,7 @@ const NAV = [
   { route: "marcas", label: "Marcas", icon: "tag", perm: "brands.manage", page: "brands" },
   { route: "portada", label: "Portada", icon: "layout", perm: "hero.manage", page: "hero" },
   { route: "clientes", label: "Clientes", icon: "users", perm: "clients.manage", page: "clients" },
+  { route: "ubicaciones", label: "Ubicaciones", icon: "pin", perm: "locations.manage", page: "locations" },
   { route: "ajustes", label: "Configuración", icon: "gear", perm: "settings.manage", page: "settings" },
 ];
 const Pages = {}; // cada archivo de página registra aquí su función: Pages.products = async () => {…}
@@ -68,7 +70,7 @@ function toast(text, bad = false) {
   t.innerHTML = icon(bad ? "x" : "check") + esc(text);
   t.className = "on" + (bad ? " bad" : "");
   clearTimeout(t._h);
-  t._h = setTimeout(() => (t.className = ""), 2800);
+  t._h = setTimeout(() => (t.className = ""), bad ? 6000 : 2800); // los errores se quedan más tiempo
 }
 
 // Ventana de confirmación (en lugar del confirm() del navegador). Devuelve una promesa true/false.
@@ -119,18 +121,34 @@ async function run(fn, okText = "Listo") {
     throw err;
   }
 }
+// Revisa la imagen antes de subirla (el servidor lo vuelve a revisar)
+const MAX_IMAGE_MB = 5;
+function imageProblem(file) {
+  if (file.type === "image/svg+xml") return "Los logos SVG no se aceptan por seguridad. Expórtalo como PNG (con fondo transparente).";
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return `“${file.name}” no es JPG, PNG o WEBP.`;
+  if (file.size > MAX_IMAGE_MB * 1024 * 1024) return `La imagen pesa ${(file.size / 1048576).toFixed(1)} MB; el máximo es ${MAX_IMAGE_MB} MB.`;
+  return null;
+}
 // Cuadro para soltar o elegir una imagen
 function dropZone(el, onFile) {
   const input = Object.assign(document.createElement("input"), { type: "file", accept: "image/jpeg,image/png,image/webp", hidden: true });
   el.append(input);
   el.onclick = (e) => e.target !== input && input.click();
-  input.onchange = () => input.files[0] && onFile(input.files[0]);
+  const pick = (file) => {
+    const problem = imageProblem(file);
+    if (problem) return toast(problem, true);
+    onFile(file);
+  };
+  input.onchange = () => {
+    if (input.files[0]) pick(input.files[0]);
+    input.value = ""; // permite volver a elegir el mismo archivo
+  };
   el.ondragover = (e) => (e.preventDefault(), el.classList.add("over"));
   el.ondragleave = () => el.classList.remove("over");
   el.ondrop = (e) => {
     e.preventDefault();
     el.classList.remove("over");
-    if (e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]);
   };
 }
 const fileForm = (file, extra = {}) => {

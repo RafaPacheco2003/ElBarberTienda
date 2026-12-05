@@ -54,6 +54,7 @@ async function navigate() {
       user.can("hero.manage") && "events",
       user.can("clients.manage") && "admin/clients",
       user.can("settings.manage") && "admin/settings",
+      user.can("locations.manage") && "admin/locations",
       user.can("settings.manage") && "admin/themes",
     ].filter(Boolean),
   );

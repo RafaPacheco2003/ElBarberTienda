@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\Config;
+use App\Exceptions\ValidationException;
 use App\Validators\ImageValidator;
 use RuntimeException;
 
@@ -32,12 +33,13 @@ final class ImageService
         $extension = $this->validator->validate($file);
 
         $directory = $this->publicPath() . "/uploads/{$folder}";
-        if (!is_dir($directory) && !mkdir($directory, 0755, true)) {
-            throw new RuntimeException("No se pudo crear {$directory}");
+        if ((!is_dir($directory) && !@mkdir($directory, 0755, true)) || !is_writable($directory)) {
+            error_log("ImageService: no se puede escribir en {$directory}");
+            throw ValidationException::single('image', "El servidor no tiene permiso para guardar imágenes en uploads/{$folder}. Revisa los permisos de esa carpeta (755).");
         }
         $name = bin2hex(random_bytes(16)) . '.' . $extension;
         if (!move_uploaded_file($file['tmp_name'], "{$directory}/{$name}")) {
-            throw new RuntimeException('No se pudo guardar la imagen.');
+            throw ValidationException::single('image', 'El servidor no pudo guardar la imagen. Intenta de nuevo.');
         }
         return "uploads/{$folder}/{$name}";
     }

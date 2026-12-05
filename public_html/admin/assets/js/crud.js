@@ -95,7 +95,7 @@ async function crudPage(cfg) {
   function openForm(row) {
     const isNew = !row;
     const fields = cfg.fields.filter((f) => !(f.type === "file" && !isNew));
-    const values = row || cfg.defaults || {};
+    const values = row ? (cfg.toForm ? cfg.toForm(row) : row) : cfg.defaults || {};
     const dlg = $("#dlg");
     const half = (f) => !f.full && f.type !== "switch" && f.type !== "textarea";
     dlg.innerHTML = `<form class="stack" style="display:contents" novalidate>
@@ -109,7 +109,7 @@ async function crudPage(cfg) {
       </form>`;
     const form = $("form", dlg);
     $$("[data-close]", dlg).forEach((b) => (b.onclick = () => dlg.close()));
-    if (cfg.extra) isNew ? ($("#extra", dlg).innerHTML = `<p class="hint">Guarda primero para poder agregar imágenes.</p>`) : cfg.extra(row, $("#extra", dlg), refresh);
+    if (cfg.extra) isNew && !cfg.extraOnCreate ? ($("#extra", dlg).innerHTML = `<p class="hint">Guarda primero para poder agregar imágenes.</p>`) : cfg.extra(row, $("#extra", dlg), refresh);
 
     form.onsubmit = async (e) => {
       e.preventDefault();
@@ -126,7 +126,7 @@ async function crudPage(cfg) {
         const saved = isNew ? await AdminApi.post(cfg.path, body) : await AdminApi.put(`${cfg.path}/${row.id}`, body);
         toast("Guardado");
         await refresh();
-        if (isNew && cfg.extra) openForm(rows.find((r) => r.id === saved.id) || saved);
+        if (isNew && cfg.extra && !cfg.extraOnCreate) openForm(rows.find((r) => r.id === saved.id) || saved);
         else dlg.close();
       } catch (err) {
         $("#ferr", dlg).textContent = err.message;

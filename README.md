@@ -64,11 +64,17 @@ php database/seed.php --admin-email=tu@correo.com --admin-password='ContraseñaS
 3. En el servidor, `config/config.php` con `'debug' => false`. Si la BD está en el mismo hosting, el host puede ser `localhost`.
 4. `storage/logs/` y `public_html/uploads/` deben poder escribirse (permisos 755).
 
-### Migración pendiente
+### Migraciones pendientes
 
-`database/pending/005_drop_category_brand.sql` quita la columna `categories.brand_id`, que ya no se usa.
-Se aplica **después** de publicar el código nuevo (local y producción comparten la misma base de datos):
-muévela a `database/migrations/` y corre `php database/migrate.php`.
+Se aplican **después** de publicar el código nuevo (local y producción comparten la misma base de datos):
+muévelas a `database/migrations/` y corre `php database/migrate.php`.
+
+- `005_drop_category_brand.sql` — quita la columna `categories.brand_id`, que ya no se usa.
+- `008_move_brand_lines_into_categories.sql` — Nish Man, Elegance, Level 3, 4 X 4, Tok, One Religion y Otras marcas
+  eran marcas usadas como categorías: sus productos pasan a "Productos de aplicación" y esas categorías se eliminan.
+
+> ⚠️ Como la base de datos es la misma, **no subas imágenes desde tu computadora**: el archivo se queda en tu Mac
+> y en la tienda publicada se vería roto. Sube imágenes siempre desde el panel publicado.
 
 ## API
 

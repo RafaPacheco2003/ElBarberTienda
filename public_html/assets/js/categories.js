@@ -13,7 +13,7 @@ function menu() {
   $("#cats").innerHTML =
     `<h3>Categorías</h3>` +
     bt("Todos", "Todos") +
-    bt("APP", "Productos de aplicación") +
+    (HAS_APP ? bt("APP", "Productos de aplicación") : "") +
     SECS.map((s) => bt(s.n, s.n, s.sub ? "in2" : "")).join("");
 }
 // Banners de "Compra por categoría" (tabla category_banners)

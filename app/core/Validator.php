@@ -139,6 +139,12 @@ abstract class Validator
         $this->errors[$field] = $message;
     }
 
+    /** Reemplaza un valor ya validado (por ejemplo, después de limpiarlo). */
+    protected function set(string $field, mixed $value): void
+    {
+        $this->clean[$field] = $value;
+    }
+
     protected function hasError(string $field): bool
     {
         return isset($this->errors[$field]);

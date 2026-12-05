@@ -287,6 +287,11 @@ function setupWhatsappNudge() {
     setTimeout(hide, 9000); // la burbuja se va sola; el "1" se queda hasta que lo toquen
   }, 4000);
 }
+// Los enlaces "Productos" (data-c="APP") abren la categoría de productos de aplicación aunque ya no tenga subcategorías
+function fixAppLinks() {
+  if (HAS_APP) return;
+  document.querySelectorAll('[data-c="APP"]').forEach((a) => (APP_NAME ? (a.dataset.c = APP_NAME) : (a.style.display = "none")));
+}
 // ---------- Si la API no responde ----------
 function showLoadError() {
   $("#g").innerHTML = $("#cbn").innerHTML =
@@ -310,6 +315,8 @@ function showLoadError() {
   renderHero();
   renderClients();
   renderEvents();
+  renderLocations();
+  fixAppLinks();
   renderBrands();
   footerSections();
   setupAnimations();
