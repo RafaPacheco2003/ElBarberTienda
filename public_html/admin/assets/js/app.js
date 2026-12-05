@@ -41,7 +41,8 @@ async function navigate() {
   // Sombra en la barra fija cuando ya se hizo scroll
   addEventListener("scroll", () => $$(".sticky").forEach((s) => s.classList.toggle("stuck", scrollY > 8)), { passive: true });
 
-  const user = await requireUser();
+  const user = await requireUser().catch(() => null);
+  if (!user) return void location.replace("login.html"); // por si algo falla al revisar la sesión
   // Precarga en segundo plano lo que usan las secciones: al entrar ya está listo
   AdminApi.prefetch(
     [

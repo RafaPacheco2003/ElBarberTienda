@@ -20,7 +20,8 @@ const AdminApi = (() => {
     }
     const res = await fetch(BASE + path, opts);
     const data = res.status === 204 ? null : await res.json().catch(() => null);
-    if (res.status === 401 && !path.startsWith("auth/")) {
+    // Sin sesión → a iniciar sesión (excepto el propio login, que muestra "contraseña incorrecta")
+    if (res.status === 401 && path !== "auth/login") {
       location.href = "login.html";
       throw new Error("Sesión expirada");
     }
