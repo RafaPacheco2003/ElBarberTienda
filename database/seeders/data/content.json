@@ -1,0 +1,91 @@
+{
+  "announcements": [
+    "Arma tu carrito y pide directo por WhatsApp",
+    "Las mejores marcas para barbería · Desde 2021",
+    "¿No encuentras algo? Pregúntanos, tenemos más productos"
+  ],
+  "venues": [
+    { "key": "casona61", "name": "Hotel Casona 61", "city": "Mérida, Yucatán" }
+  ],
+  "events": [
+    {
+      "key": "boyz",
+      "venue": "casona61",
+      "title": "Primer Boyz N The Hood",
+      "subtitle": "Barber Exhibition",
+      "poster_url": "uploads/events/boyz-n-the-hood.jpg",
+      "whatsapp_message": "Hola, quiero informes del evento Boyz N The Hood Barber Exhibition",
+      "guest_barbers": ["Chino Jiménez", "Fedects", "Studio Blessed", "Jhony Barber", "Jota Barber"],
+      "sponsors": [
+        { "name": "Barber Academy" },
+        { "name": "Casona 61" },
+        { "name": "El Barber" },
+        { "name": "4x4 Profesional", "brand": "4x4" }
+      ]
+    }
+  ],
+  "hero_slides": [
+    {
+      "type": "video",
+      "eyebrow": "El Barber Distribuidora · Mérida, Yucatán · Desde 2021",
+      "title": "Insumos para\nbarbería",
+      "title_highlight": "en Mérida",
+      "body": "Máquinas, colonias, texturizantes, capas, tijeras y más. Arma tu carrito y pregunta por disponibilidad directo por WhatsApp.",
+      "background_url": "uploads/hero/hero-poster.jpg",
+      "video_url": "uploads/hero/hero.mp4",
+      "cta_label": "Comprar ahora",
+      "cta_url": "#tienda",
+      "show_whatsapp_button": true,
+      "theme": "default",
+      "images": []
+    },
+    {
+      "type": "products",
+      "eyebrow": "BaBylissPRO · WMARK · Wahl · StyleCraft",
+      "title": "Máquinas",
+      "title_highlight": "profesionales",
+      "body": "Cortadoras, trimmers y rasuradoras para tu día a día en la barbería.",
+      "cta_label": "Ver máquinas",
+      "cta_url": "#tienda",
+      "cta_category": "Máquinas",
+      "theme": "default",
+      "images": [
+        { "url": "uploads/products/babyliss/trimmer-fx-one-gold-black-babyliss/trimmer-fx-one-gold-black-babyliss.webp", "alt": "Trimmer BaBylissPRO Gold FX One" },
+        { "url": "uploads/products/babyliss/clipper-fx-one-black-babyliss/clipper-fx-one-black-babyliss.webp", "alt": "Clipper BaBylissPRO FX One Black" },
+        { "url": "uploads/products/babyliss/clipper-boost-babyliss/clipper-boost-babyliss.webp", "alt": "Clipper BaBylissPRO Boost+" }
+      ]
+    },
+    {
+      "type": "products",
+      "eyebrow": "Nishman · Level 3 · 4x4 · One Religion",
+      "title": "Estiliza",
+      "title_highlight": "como pro",
+      "body": "Polvos, pomadas, ceras, colonias y after shave de las marcas que más piden tus clientes.",
+      "cta_label": "Ver productos",
+      "cta_url": "#tienda",
+      "cta_category": "APP",
+      "theme": "red",
+      "images": [
+        { "url": "uploads/products/4x4/talco-invencible-4x4/talco-invencible-4x4.webp", "alt": "Talco Invencible 4x4" },
+        { "url": "uploads/products/4x4/pasta-4x4/pasta-4x4.webp", "alt": "Pasta 4x4" },
+        { "url": "uploads/products/4x4/shampoo-cbd-minoxidil-4x4/shampoo-cbd-minoxidil-4x4.webp", "alt": "Shampoo CBD + Minoxidil 4x4" }
+      ]
+    },
+    {
+      "type": "event",
+      "event": "boyz",
+      "eyebrow": "Barber Exhibition · Mérida, Yucatán",
+      "title": "Primer",
+      "title_highlight": "Boyz N The Hood",
+      "body": "Estaremos presentes en el evento del año. Ven a conocernos.",
+      "cta_label": "Ver evento",
+      "cta_url": "#eventos",
+      "theme": "default",
+      "images": []
+    }
+  ],
+  "clients": [
+    { "image_url": "uploads/clients/cliente-1.jpg", "caption": "Cliente con su cortadora WMARK" },
+    { "image_url": "uploads/clients/cliente-2.jpg", "caption": "Cliente con Super Wet y geles 5D" }
+  ]
+}

@@ -1,0 +1,73 @@
+// ============================================================
+// API.JS — Pide los datos al backend (carpeta api/) y los deja listos
+// con la misma forma que usaba antes la página (P, SECS, BR, BANNERS…).
+// ============================================================
+const API_URL = "api";
+// Logo del negocio (imagen de respaldo cuando un producto no tiene foto)
+const LOGO = "assets/images/logo/logo.png";
+
+// Datos de la página (se llenan en loadSiteData)
+let P = [], // productos: { id, c sección, n nombre, b marca, t tipo, p precio, i foto, imgs, d descripción, f destacado, po precio antes }
+  SECS = [], // secciones en orden: { n nombre, app producto de aplicación, line línea de una marca }
+  BR = [], // marcas de la franja: { n nombre, i logo, l fondo blanco }
+  BANNERS = [], // "Compra por categoría": { c sección, t título, img foto, w ancho }
+  HERO = [], // banners del carrusel
+  CLIENTS = [], // fotos de clientes
+  EVENTS = [], // eventos próximos
+  ANNOUNCEMENTS = [], // textos de la barra roja
+  WA_NUMBER = "";
+
+// Ayudas para saber si un producto es de aplicación
+let secApp = {};
+const inApp = (p) => secApp[p.c];
+
+// GET a la API; si falla lanza un error
+const apiGet = (path) =>
+  fetch(`${API_URL}/${path}`, { headers: { Accept: "application/json" } }).then((r) => {
+    if (!r.ok) throw new Error(`API ${path}: ${r.status}`);
+    return r.json();
+  });
+
+async function loadSiteData() {
+  const [products, categories, banners, brands, slides, clients, settings, announcements, events] = await Promise.all(
+    ["products", "categories", "category-banners", "brands", "hero-slides", "clients", "settings", "announcements", "events"].map(apiGet),
+  );
+
+  // La categoría que agrupa a otras es "Productos de aplicación" (en la página se identifica como "APP")
+  const isParent = (c) => categories.some((h) => h.parentId === c.id);
+  const parent = categories.find(isParent);
+  const keyOf = (id) => {
+    const c = categories.find((x) => x.id === id);
+    return !c ? "Todos" : c === parent ? "APP" : c.name;
+  };
+
+  SECS = categories
+    .filter((c) => !isParent(c))
+    .map((c) => ({ n: c.name, app: !!parent && c.parentId === parent.id, line: c.brandId != null }));
+  secApp = Object.fromEntries(SECS.map((s) => [s.n, s.app]));
+
+  P = products.map((p) => {
+    const imgs = p.images.map((x) => x.url);
+    return {
+      id: p.id,
+      c: p.category.name,
+      n: p.name,
+      b: p.brands.map((x) => x.name).join(" / "),
+      t: p.type ? p.type.name : "",
+      p: p.price,
+      i: imgs[0] || "",
+      imgs,
+      d: p.description || "",
+      f: p.isFeatured ? 1 : 0,
+      po: p.compareAtPrice,
+    };
+  });
+
+  BR = brands.filter((b) => b.showInMarquee && b.logoUrl).map((b) => ({ n: b.name, i: b.logoUrl, l: b.logoNeedsBg ? 1 : 0 }));
+  BANNERS = banners.map((b) => ({ c: b.categoryId == null ? "Todos" : keyOf(b.categoryId), t: b.title, img: b.imageUrl, w: b.isWide ? 1 : 0 }));
+  HERO = slides.map((s) => ({ ...s, ctaKey: s.ctaCategoryId != null ? keyOf(s.ctaCategoryId) : null }));
+  CLIENTS = clients;
+  EVENTS = events;
+  ANNOUNCEMENTS = announcements;
+  WA_NUMBER = settings.whatsappNumber || "";
+}

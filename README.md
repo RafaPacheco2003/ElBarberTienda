@@ -1,50 +1,87 @@
 # El Barber · Catálogo web
 
-Sitio estático: HTML + CSS + JavaScript, sin instalar nada. Abre `index.html` con doble clic o sube la carpeta completa a tu hosting.
+Tienda en línea (catálogo + carrito por WhatsApp) con **backend en PHP** y **frontend en HTML/CSS/JS puro**.
+Los productos, marcas, categorías, carrusel, clientes y eventos viven en **MySQL** y se administran desde `/admin`.
 
 ## Estructura
 
 ```
 el-barber/
-├── index.html            ← la estructura de la página (con comentarios por sección)
-├── css/
-│   └── styles.css        ← todos los estilos (colores y tamaños arriba, en VARIABLES)
-├── js/
-│   ├── config.js         ← AJUSTES: número de WhatsApp, logo, video
-│   ├── data.js           ← DATOS: marcas, secciones y productos con sus precios
-│   └── app.js            ← LÓGICA: catálogo, filtros, carrito, WhatsApp, animaciones
-└── assets/
-    ├── img/
-    │   ├── logo/         ← logo con fondo transparente
-    │   ├── brands/       ← logos de la franja de marcas
-    │   ├── products/     ← una foto por producto
-    │   ├── clients/      ← fotos de clientes
-    │   ├── events/       ← cartel del evento
-    │   └── partners/     ← Powered by AXKA
-    └── video/            ← video de la portada y su imagen previa
+├── app/                      ← backend (NO es público)
+│   ├── controllers/          reciben la petición y devuelven JSON
+│   ├── services/             reglas de negocio
+│   ├── repositories/         consultas SQL con PDO (la única capa que toca la BD)
+│   ├── models/               entidades (Product, Category, Brand, Hero, Client, User…)
+│   ├── validators/           validan la entrada (fail fast)
+│   ├── middlewares/          AuthMiddleware (sesión + permiso) y CsrfMiddleware
+│   ├── exceptions/           ValidationException (422), NotFoundException (404), UnauthorizedException (401/403)
+│   └── core/                 Router, Request, Response, Container (inyección por constructor), Database…
+├── config/config.php         credenciales de la BD (NO se sube a git; copia config.example.php)
+├── routes/api.php            todos los endpoints
+├── database/
+│   ├── migrations/           tablas (SQL)
+│   ├── seeders/              datos iniciales (el catálogo que antes estaba en data.js)
+│   ├── migrate.php           aplica migraciones
+│   └── seed.php              llena la BD vacía y crea el primer administrador
+├── storage/logs/             errores del servidor (app.log)
+├── docs/base-de-datos.md     diagrama, normalización y diccionario de datos
+├── bootstrap.php             autocarga + configuración + contenedor
+├── dev-server.php            servidor local (solo para pruebas)
+└── public_html/              ← lo único público (raíz del sitio)
+    ├── index.html            la tienda (mismo diseño de siempre)
+    ├── assets/css, js        estilos y scripts de la tienda (api.js pide los datos a la API)
+    ├── assets/images         logo y partners (archivos fijos)
+    ├── uploads/              imágenes de productos, marcas, carrusel, clientes y eventos
+    ├── api/index.php         punto de entrada del backend
+    └── admin/                panel de administración
 ```
 
-Los scripts se cargan en este orden (ya está así en `index.html`): `config.js` → `data.js` → `app.js`.
+Flujo: **Frontend → `api/index.php` → Router → Controller → Service → Repository → BD**.
+
+## Probar en tu computadora
+
+```bash
+php -S localhost:8000 -t public_html dev-server.php
+```
+
+- Tienda: http://localhost:8000
+- Panel: http://localhost:8000/admin
+
+## Base de datos
+
+```bash
+php database/migrate.php                     # crea las tablas pendientes
+php database/seed.php --admin-email=tu@correo.com --admin-password='ContraseñaSegura'
+```
+
+`seed.php` solo corre con la BD vacía. `php database/migrate.php --fresh` borra todo y empieza de cero
+(solo con `'debug' => true` en `config/config.php`).
+
+## Subir a Hostinger
+
+1. Sube **el contenido** de `public_html/` a la carpeta `public_html` del dominio.
+2. Sube `app/`, `config/`, `routes/`, `storage/` y `bootstrap.php` **una carpeta arriba** de `public_html` (no quedan públicos).
+3. En el servidor, `config/config.php` con `'debug' => false`. Si la BD está en el mismo hosting, el host puede ser `localhost`.
+4. `storage/logs/` y `public_html/uploads/` deben poder escribirse (permisos 755).
+
+## API
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | `/api/products`, `/api/products/{id}`, `/api/product-types` | público |
+| GET | `/api/categories`, `/api/category-banners`, `/api/brands` | público |
+| GET | `/api/hero-slides`, `/api/clients`, `/api/settings`, `/api/announcements`, `/api/events` | público |
+| GET/POST | `/api/auth/csrf`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me` | sesión |
+| GET | `/api/admin/products`, `/api/admin/categories`, `/api/admin/brands`, `/api/admin/hero-slides`, `/api/admin/clients` | panel |
+| POST/PUT/DELETE | `/api/products…`, `/api/categories…`, `/api/brands…`, `/api/hero-slides…`, `/api/clients…` | panel + permiso + CSRF |
+
+El detalle está en `routes/api.php`.
 
 ## Qué editar
 
-| Quiero… | Archivo |
+| Quiero… | Dónde |
 |---|---|
-| Cambiar el número de WhatsApp | `js/config.js` |
-| Agregar o cambiar un producto / precio | `js/data.js` (una línea por producto; `null` = "Consultar precio") |
-| Cambiar el orden o nombre de las secciones | `js/data.js` (lista `SECS`) |
-| Cambiar colores | `css/styles.css` (sección VARIABLES, arriba) |
-| Cambiar el video de la portada | reemplaza `assets/video/hero.mp4` y `hero-poster.jpg` |
-| Cambiar los banners del carrusel o los textos de la barra roja | `index.html` (secciones "BARRA DE ANUNCIOS" y "PORTADA") |
-| Cambiar los banners de "Compra por categoría" (foto, título, orden) | `js/config.js` (lista `BANNERS`) |
-| Ponerle varias fotos a un producto | `js/data.js`: en vez de una ruta, pon `["foto1.jpg", "foto2.jpg", "foto3.jpg"]` |
-| Volver al diseño anterior | copia los archivos de `_respaldo-diseno-anterior/` a su lugar |
-
-**Producto nuevo:** copia su foto a `assets/img/products/` y agrega en `js/data.js` una línea como:
-
-```js
-m("Máquinas", "Nombre del producto", "Marca", "Cortadoras", 1500, "assets/img/products/mi-foto.jpg", "Descripción corta."),
-```
-
-Las fuentes de Google necesitan internet; sin conexión se usa una fuente de respaldo.
-# ElBarberTienda
+| Agregar o cambiar un producto, precio o foto | Panel → Productos |
+| Cambiar categorías, marcas, carrusel o fotos de clientes | Panel → la sección correspondiente |
+| Cambiar el número de WhatsApp, los anuncios o el evento | Tablas `site_settings`, `announcements`, `events` (aún sin pantalla en el panel) |
+| Cambiar colores o diseño | `public_html/assets/css/styles.css` |

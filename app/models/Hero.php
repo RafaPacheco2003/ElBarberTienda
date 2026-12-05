@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+/** Un banner del carrusel de la portada. */
+final class Hero
+{
+    /** @param array<int, array{id: int, url: string, alt: ?string}> $images */
+    public function __construct(
+        private readonly array $attributes,
+        private readonly array $images
+    ) {
+    }
+
+    public static function fromRow(array $row, array $images): self
+    {
+        return new self([
+            'id'                 => (int) $row['id'],
+            'type'               => $row['type'],
+            'eyebrow'            => $row['eyebrow'],
+            'title'              => $row['title'],
+            'titleHighlight'     => $row['title_highlight'],
+            'body'               => $row['body'],
+            'backgroundUrl'      => $row['background_url'],
+            'videoUrl'           => $row['video_url'],
+            'ctaLabel'           => $row['cta_label'],
+            'ctaUrl'             => $row['cta_url'],
+            'ctaCategoryId'      => $row['cta_category_id'] !== null ? (int) $row['cta_category_id'] : null,
+            'showWhatsappButton' => (bool) $row['show_whatsapp_button'],
+            'theme'              => $row['theme'],
+            'eventId'            => $row['event_id'] !== null ? (int) $row['event_id'] : null,
+            'sortOrder'          => (int) $row['sort_order'],
+            'isActive'           => (bool) $row['is_active'],
+        ], $images);
+    }
+
+    public function backgroundUrl(): ?string
+    {
+        return $this->attributes['backgroundUrl'];
+    }
+
+    public function imageUrls(): array
+    {
+        return array_column($this->images, 'url');
+    }
+
+    public function toArray(): array
+    {
+        return $this->attributes + ['images' => $this->images];
+    }
+}

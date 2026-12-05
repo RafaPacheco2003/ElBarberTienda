@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+use App\Models\User;
+use PDO;
+
+final class UserRepository
+{
+    private const SELECT = 'SELECT u.*, r.name AS role_name FROM users u JOIN roles r ON r.id = u.role_id';
+
+    public function __construct(private readonly PDO $pdo)
+    {
+    }
+
+    public function findByEmail(string $email): ?User
+    {
+        $stmt = $this->pdo->prepare(self::SELECT . ' WHERE u.email = ?');
+        $stmt->execute([strtolower($email)]);
+        $row = $stmt->fetch();
+        return $row ? User::fromRow($row) : null;
+    }
+
+    public function findById(int $id): ?User
+    {
+        $stmt = $this->pdo->prepare(self::SELECT . ' WHERE u.id = ?');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return $row ? User::fromRow($row) : null;
+    }
+
+    /** Permisos efectivos: los del rol + los otorgados al usuario − los revocados al usuario. */
+    public function permissionSlugs(int $userId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT p.slug
+               FROM users u
+               JOIN role_permissions rp ON rp.role_id = u.role_id
+               JOIN permissions p ON p.id = rp.permission_id
+              WHERE u.id = :id
+                AND NOT EXISTS (SELECT 1 FROM user_permissions up
+                                 WHERE up.user_id = u.id AND up.permission_id = p.id AND up.granted = 0)
+             UNION
+             SELECT p.slug
+               FROM user_permissions up
+               JOIN permissions p ON p.id = up.permission_id
+              WHERE up.user_id = :id2 AND up.granted = 1'
+        );
+        $stmt->execute(['id' => $userId, 'id2' => $userId]);
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    public function touchLastLogin(int $id): void
+    {
+        $this->pdo->prepare('UPDATE users SET last_login_at = NOW() WHERE id = ?')->execute([$id]);
+    }
+
+    public function updatePasswordHash(int $id, string $hash): void
+    {
+        $this->pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([$hash, $id]);
+    }
+}
