@@ -9,6 +9,11 @@
 # No mostrar el listado de archivos de las carpetas
 Options -Indexes
 
+# Nadie puede leer los archivos .htaccess
+<FilesMatch "^\.ht">
+  Require all denied
+</FilesMatch>
+
 # ── Caché del navegador ──────────────────────────────────────────────
 # El navegador SIEMPRE pregunta al servidor si hay una versión nueva antes
 # de usar lo que tiene guardado. Si no cambió, el servidor responde

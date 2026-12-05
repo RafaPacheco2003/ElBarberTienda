@@ -1,0 +1,25 @@
+# ─────────────────────────────────────────────────────────────────────
+# Hostinger publica el repositorio completo en la raíz del dominio.
+# El sitio público vive en public_html/, así que:
+#   1) se bloquea todo lo que NO es público (backend, config, base de datos…)
+#   2) todas las demás peticiones se sirven desde public_html/
+# Así https://elbarber.axkadg.com/admin abre public_html/admin/.
+# ─────────────────────────────────────────────────────────────────────
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1) Archivos privados: 403
+  RewriteRule ^(app|config|routes|database|storage|tests|docs|\.git|\.idea|\.vscode)(/|$) - [F,L]
+  RewriteRule ^(bootstrap\.php|dev-server\.php|README\.md|\.gitignore|\.htaccess)$ - [F,L]
+
+  # 2a) Carpetas sin "/" final (ej. /admin) → redirige a /admin/ para que no aparezca /public_html/ en la dirección
+  RewriteCond %{REQUEST_URI} !^/public_html/
+  RewriteCond %{DOCUMENT_ROOT}/public_html/$1 -d
+  RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
+
+  # 2b) Todo lo demás se sirve desde public_html/
+  RewriteCond %{REQUEST_URI} !^/public_html/
+  RewriteRule ^(.*)$ public_html/$1 [L]
+</IfModule>
