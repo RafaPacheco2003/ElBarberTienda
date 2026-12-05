@@ -14,7 +14,8 @@
   --mute: #6f6f6f;      /* texto secundario */
   --line: #e4e4e4;      /* bordes */
   --red: #d01f2a;       /* acento (anuncios, precios, botones) */
-  --red-d: #a8141e;
+  --red-d: #a8141e;     /* acento oscuro (al pasar el cursor) */
+  --dark: #0b0b0b;      /* fondos oscuros: encabezado, portada, pie */
   --wa: #25d366;        /* verde WhatsApp */
   --r: 6px;             /* redondeo */
   color-scheme: light;
@@ -106,7 +107,7 @@ header {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 20;
-  background: #0b0b0b;
+  background: var(--dark);
   color: #fff;
   transition: box-shadow 0.2s;
 }
@@ -180,6 +181,9 @@ header.mopen .mnu span:nth-child(3) { transform: translateY(-7px) rotate(-45deg)
   color: #fff;
 }
 .cartbtn:hover { background: #222; }
+/* Botón de iniciar sesión (mismo estilo que el carrito) */
+.acct { text-decoration: none; }
+.acct svg { width: 25px; height: 25px; }
 .cartbtn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .cartbtn span {
   position: absolute; top: 2px; right: 0;
@@ -195,7 +199,7 @@ header.mopen .mnu span:nth-child(3) { transform: translateY(-7px) rotate(-45deg)
 /* ==========================================================
    PORTADA — carrusel de banners
    ========================================================== */
-.hero { position: relative; background: #0b0b0b; color: #fff; overflow: hidden; }
+.hero { position: relative; background: var(--dark); color: #fff; overflow: hidden; }
 .slides { position: relative; height: clamp(520px, 72vh, 680px); }
 .slide {
   position: absolute; inset: 0;
@@ -262,7 +266,7 @@ header.mopen .mnu span:nth-child(3) { transform: translateY(-7px) rotate(-45deg)
 }
 
 /* Banners con productos */
-.s-prod { background: linear-gradient(110deg, #0b0b0b 45%, #1d1d1d); }
+.s-prod { background: linear-gradient(110deg, var(--dark) 45%, #1d1d1d); }
 .s-red { background: linear-gradient(110deg, var(--red-d) 0%, var(--red) 55%, #e8424b); }
 .s-red .stx small { background: #111; }
 .s-red .stx em { color: #111; }
@@ -397,7 +401,7 @@ header.mopen .mnu span:nth-child(3) { transform: translateY(-7px) rotate(-45deg)
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
   padding: 44px 48px;
   border-radius: var(--r);
-  background: #0b0b0b; color: #fff; text-decoration: none;
+  background: var(--dark); color: #fff; text-decoration: none;
 }
 .catl::before {
   content: ""; position: absolute; right: -80px; top: -80px;
@@ -429,7 +433,7 @@ header.mopen .mnu span:nth-child(3) { transform: translateY(-7px) rotate(-45deg)
 
 /* Evento */
 #eventos { padding-top: 72px; }
-.evb { background: #0b0b0b; color: #fff; padding-block: 60px; }
+.evb { background: var(--dark); color: #fff; padding-block: 60px; }
 .evg { display: grid; grid-template-columns: minmax(0, 380px) 1fr; gap: 48px; align-items: center; }
 .evp img { width: 100%; border-radius: var(--r); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); }
 .evi small { color: var(--red); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
@@ -530,7 +534,7 @@ select {
 /* ==========================================================
    PIE DE PÁGINA
    ========================================================== */
-footer { margin-top: 0; background: #0b0b0b; color: #ccc; }
+footer { margin-top: 0; background: var(--dark); color: #ccc; }
 .fg { display: grid; grid-template-columns: 1.4fr 1fr 1.6fr; gap: 40px; padding-block: 56px 40px; }
 .fbr { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: #fff; }
 .fbr img { width: 56px; }
@@ -561,7 +565,7 @@ aside#cart {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 aside#cart.on { transform: none; box-shadow: -10px 0 40px rgba(0, 0, 0, 0.2); }
-.ch { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; background: #0b0b0b; color: #fff; }
+.ch { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; background: var(--dark); color: #fff; }
 .ch h2 { font-size: 24px; }
 .x { width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; font-size: 28px; line-height: 1; }
 .ch .x { color: #fff; }
@@ -706,7 +710,7 @@ body.wab-open #up { opacity: 0; pointer-events: none; }
     position: absolute; top: 100%; left: 0; right: 0;
     flex-direction: column; gap: 0;
     padding: 6px 0 12px;
-    background: #0b0b0b;
+    background: var(--dark);
     border-top: 1px solid #262626;
     box-shadow: 0 14px 24px rgba(0, 0, 0, 0.35);
   }
@@ -720,7 +724,11 @@ body.wab-open #up { opacity: 0; pointer-events: none; }
   .bar { flex-wrap: wrap; gap: 10px 14px; }
   .brand img { width: 42px; height: 42px; }
   .brand b { font-size: 22px; }
-  .cartbtn { margin-left: auto; }
+  /* Logo a la izquierda; iniciar sesión, carrito y menú juntos a la derecha */
+  .brand { flex: 1 1 auto; min-width: 0; }
+  .brand b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { column-gap: 4px; }
+  .acct { margin-left: auto; }
   header { border-bottom: 1px solid #262626; }
   .bar { padding-block: 12px 18px; row-gap: 14px; }
   .search { order: 3; flex-basis: 100%; max-width: none; margin: 0 0 6px; }
@@ -798,4 +806,12 @@ body.wab-open #up { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .rv { opacity: 1; transform: none; }
+}
+
+/* Celular: solo "EL BARBER" para que todo quepa en una línea */
+@media (max-width: 560px) {
+  .brand b .bl { display: none; }
+  .brand img { width: 40px; height: 40px; }
+  .cartbtn, .mnu { width: 42px; height: 42px; }
+  .bar { padding-block: 10px 14px; row-gap: 10px; }
 }

@@ -139,6 +139,11 @@ abstract class Validator
         $this->errors[$field] = $message;
     }
 
+    protected function hasError(string $field): bool
+    {
+        return isset($this->errors[$field]);
+    }
+
     protected function value(string $field): mixed
     {
         return $this->clean[$field] ?? null;

@@ -195,7 +195,7 @@ function setupWhatsappLinks() {
   ["#fab", "#fwa", "#hwa"].forEach((s) => {
     const e = $(s);
     if (e) {
-      e.href = wa("Hola, quiero informes de sus productos.");
+      e.href = wa(WA_MESSAGE);
       e.target = "_blank";
       e.rel = "noopener";
     }

@@ -17,7 +17,7 @@ async function navigate() {
 
   const main = $("#main");
   main.onclick = null; // cada página pone sus propios clics
-  main.innerHTML = skeleton(item.route === "categorias" || item.route === "" ? "cards" : "table");
+  main.innerHTML = skeleton(["categorias", "", "ajustes"].includes(item.route) ? "cards" : "table");
   scrollTo(0, 0);
   try {
     await Pages[item.page]();
@@ -53,6 +53,8 @@ async function navigate() {
       user.can("hero.manage") && "admin/hero-slides",
       user.can("hero.manage") && "events",
       user.can("clients.manage") && "admin/clients",
+      user.can("settings.manage") && "admin/settings",
+      user.can("settings.manage") && "admin/themes",
     ].filter(Boolean),
   );
   addEventListener("hashchange", navigate);

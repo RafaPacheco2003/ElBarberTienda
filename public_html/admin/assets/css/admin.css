@@ -395,3 +395,70 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
   .editor .prev { min-height: 420px; }
   .row2, .row3, .imgbox, .colors { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   Configuración
+   ============================================================ */
+.settings { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.sec-card { display: grid; gap: 14px; }
+.sec-card.wide { grid-column: 1 / -1; }
+.sec-card > p.hint, .sec-card .ch p.hint { margin: -6px 0 0; }
+.logo-row { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: center; }
+.logo-pv { background: #0b0b0b; border-radius: 12px; padding: 22px; display: flex; align-items: center; gap: 12px; color: #fff; }
+.logo-pv img { width: 58px; height: 58px; object-fit: contain; }
+.logo-pv b { font: 800 22px "Barlow Condensed", sans-serif; letter-spacing: .04em; }
+.vars { display: flex; flex-wrap: wrap; gap: 6px; }
+.vars .chip { padding: 5px 11px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.vars .chip span { font-family: Barlow, sans-serif; color: var(--mu); font-weight: 500; }
+.tpl { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.tpl textarea { font: 14px/1.5 ui-monospace, Menlo, monospace; min-height: 260px; }
+.wa-prev { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+.wa-top { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #075e54; color: #fff; font-size: 13px; font-weight: 600; }
+.wa-top .sw input { background: rgba(255, 255, 255, .35); }
+.wa-chat { background: #efeae2; padding: 18px; min-height: 260px; }
+.bubble { background: #d9fdd3; border-radius: 10px 0 10px 10px; padding: 9px 11px 20px; margin-left: auto; max-width: 92%; font-size: 14px; line-height: 1.45; position: relative; box-shadow: 0 1px 1px rgba(0, 0, 0, .1); word-wrap: break-word; }
+.bubble .time { position: absolute; right: 9px; bottom: 4px; font-size: 11px; color: #667781; }
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.theme { border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+.theme.on { border-color: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+.theme .tb { padding: 12px 14px 14px; display: grid; gap: 10px; }
+.theme .name { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.theme .acts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.swatches { display: flex; gap: 4px; }
+.swatches i { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(0, 0, 0, .1); }
+/* Mini tienda con los colores del tema */
+.mock { font-family: Barlow, sans-serif; background: var(--bg); color: var(--ink); user-select: none; }
+.mock .m-ann { background: var(--a); color: #fff; font: 700 8px/1 Barlow; letter-spacing: .12em; text-align: center; padding: 5px; }
+.mock .m-head { background: var(--dk); color: #fff; display: flex; align-items: center; gap: 6px; padding: 7px 10px; }
+.mock .m-head img { width: 20px; height: 20px; object-fit: contain; }
+.mock .m-head b { font: 800 12px "Barlow Condensed"; letter-spacing: .05em; flex: 1; }
+.mock .m-head i { width: 12px; height: 12px; border-radius: 50%; background: var(--a); }
+.mock .m-hero { background: var(--dk); color: #fff; padding: 12px 10px 14px; display: grid; gap: 5px; justify-items: start; border-top: 1px solid rgba(255, 255, 255, .06); }
+.mock .m-hero small { background: var(--a); font: 700 7px/1 Barlow; letter-spacing: .1em; padding: 3px 5px; }
+.mock .m-hero b { font: 800 20px/1 "Barlow Condensed"; }
+.mock .m-hero em { font-style: normal; color: var(--a); }
+.mock .m-hero span, .mock .m-card span { font: 700 8px/1 "Barlow Condensed"; letter-spacing: .1em; background: #fff; color: var(--ink); padding: 5px 8px; }
+.mock .m-body { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; background: var(--sf); }
+.mock .m-card { background: var(--bg); border: 1px solid var(--ln); padding: 6px; display: grid; gap: 3px; }
+.mock .m-card .m-ph { aspect-ratio: 4 / 3; background: var(--sf); border: 1px solid var(--ln); }
+.mock .m-card small { color: var(--mu); font-size: 7px; letter-spacing: .1em; }
+.mock .m-card b { font-size: 10px; }
+.mock .m-card em { font: 800 12px "Barlow Condensed"; font-style: normal; color: var(--a); }
+.mock .m-card span { background: var(--ink); color: #fff; text-align: center; }
+#tpv .mock { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+#tpv .mock .m-hero b { font-size: 28px; }
+.cpick { display: grid; gap: 8px; }
+.cp { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+.cp:hover { background: #fafafb; }
+.cp input[type=color] { width: 44px; height: 36px; border: 0; padding: 0; background: none; cursor: pointer; }
+.cp b { display: block; font-size: 14px; } .cp span { font-size: 12px; color: var(--mu); }
+.cp code { font-size: 12px; color: var(--mu); }
+@media (max-width: 900px) {
+  .settings, .tpl, .logo-row { grid-template-columns: 1fr; }
+  .themes { grid-template-columns: 1fr; }
+}
+.sec-card > h2, .sec-card .ch { padding: 0; }
+.sec-card .ch { align-items: flex-start; }
+.sec-card .ch p.hint { margin: 6px 0 0; }
+div.f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); align-content: start; }
+#tpv .mock .m-card .m-ph { aspect-ratio: auto; height: 70px; }

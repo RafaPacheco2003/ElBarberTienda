@@ -120,6 +120,19 @@ erDiagram
     users |o--o{ products : "crea / edita"
 
     %% ===================== CONTENIDO DE LA PÁGINA =====================
+    themes {
+        bigint id PK
+        varchar name UK
+        boolean is_default
+        char accent
+        char accent_dark
+        char dark
+        char ink
+        char background
+        char soft
+        char muted
+        char line
+    }
     site_settings {
         varchar key PK
         text value
@@ -398,10 +411,24 @@ Todas las tablas usan InnoDB y `utf8mb4_unicode_ci`.
 #### `site_settings` — Ajustes generales
 | Columna | Tipo | N | Llave | Descripción |
 |---|---|---|---|---|
-| key | varchar(50) | | PK | `wa_number` |
+| key | varchar(50) | | PK | `wa_number` (número de WhatsApp), `wa_message` (mensaje de los botones "Escríbenos"), `wa_cart_template` (estructura del mensaje del carrito; variables `{nombre}` `{productos}` `{total}` `{articulos}` `{por_confirmar}`), `logo_url`, `active_theme_id` (tema de colores en uso) |
 | value | text | | | |
 | updated_by | bigint | ✓ | FK → users | |
 | updated_at | timestamp | | | |
+
+#### `themes` — Temas de colores de la tienda
+| Columna | Tipo | N | Llave | Descripción |
+|---|---|---|---|---|
+| id | bigint | | PK | |
+| name | varchar(60) | | UK | |
+| is_default | tinyint(1) | | | 1 = tema original: no se puede editar ni eliminar |
+| accent / accent_dark | char(7) | | | Color principal (botones, precios, anuncios) y su tono oscuro → `--red` / `--red-d` |
+| dark | char(7) | | | Fondos oscuros: encabezado, portada, pie → `--dark` |
+| ink / muted | char(7) | | | Texto principal y secundario → `--ink` / `--mute` |
+| background / soft / line | char(7) | | | Fondo de página, fondos suaves y bordes → `--bg` / `--soft` / `--line` |
+| created_at / updated_at | timestamp | | | |
+
+> El tema activo se guarda en `site_settings.active_theme_id` (uno solo a la vez). Si se elimina el tema activo, la tienda vuelve al original.
 
 #### `announcements` — Barra roja de anuncios (rota cada 4 s)
 | Columna | Tipo | N | Llave | Descripción |
@@ -513,6 +540,7 @@ Todas las tablas usan InnoDB y `utf8mb4_unicode_ci`.
 | Productos | `products.view`, `products.create`, `products.update`, `products.delete` |
 | Catálogo | `categories.manage`, `brands.manage` |
 | Contenido | `hero.manage`, `clients.manage` |
+| Sistema | `settings.manage` (logo, WhatsApp y colores) |
 
 | Rol | Permisos |
 |---|---|

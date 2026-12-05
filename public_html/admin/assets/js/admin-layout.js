@@ -38,6 +38,7 @@ const ICONS = {
   phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
   filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   chev: '<path d="m6 9 6 6 6-6"/>',
 };
 const icon = (name, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
@@ -51,6 +52,7 @@ const NAV = [
   { route: "marcas", label: "Marcas", icon: "tag", perm: "brands.manage", page: "brands" },
   { route: "portada", label: "Portada", icon: "layout", perm: "hero.manage", page: "hero" },
   { route: "clientes", label: "Clientes", icon: "users", perm: "clients.manage", page: "clients" },
+  { route: "ajustes", label: "Configuración", icon: "gear", perm: "settings.manage", page: "settings" },
 ];
 const Pages = {}; // cada archivo de página registra aquí su función: Pages.products = async () => {…}
 const link = (route, query = {}) => {

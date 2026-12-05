@@ -17,4 +17,13 @@ final class SettingRepository
     {
         return $this->pdo->query('SELECT `key`, value FROM site_settings')->fetchAll(PDO::FETCH_KEY_PAIR);
     }
+
+    /** Crea o actualiza un ajuste. */
+    public function set(string $key, string $value, ?int $userId): void
+    {
+        $this->pdo->prepare(
+            'INSERT INTO site_settings (`key`, value, updated_by) VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE value = VALUES(value), updated_by = VALUES(updated_by)'
+        )->execute([$key, $value, $userId]);
+    }
 }

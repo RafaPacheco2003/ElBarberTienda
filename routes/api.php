@@ -17,7 +17,9 @@ use App\Controllers\CategoryController;
 use App\Controllers\ClientController;
 use App\Controllers\HeroController;
 use App\Controllers\ProductController;
+use App\Controllers\SettingsController;
 use App\Controllers\SiteController;
+use App\Controllers\ThemeController;
 
 // ---------- Tienda (públicos, solo lectura) ----------
 $router->get('/api/products', [ProductController::class, 'index']);
@@ -78,3 +80,14 @@ $router->get('/api/admin/clients', [ClientController::class, 'adminIndex'], ['au
 $router->post('/api/clients', [ClientController::class, 'store'], ['auth:clients.manage', 'csrf']);
 $router->put('/api/clients/{id}', [ClientController::class, 'update'], ['auth:clients.manage', 'csrf']);
 $router->delete('/api/clients/{id}', [ClientController::class, 'destroy'], ['auth:clients.manage', 'csrf']);
+
+// ---------- Panel: configuración (WhatsApp, mensaje del carrito, logo y colores) ----------
+$router->get('/api/admin/settings', [SettingsController::class, 'show'], ['auth:settings.manage']);
+$router->put('/api/settings', [SettingsController::class, 'update'], ['auth:settings.manage', 'csrf']);
+$router->post('/api/settings/logo', [SettingsController::class, 'uploadLogo'], ['auth:settings.manage', 'csrf']);
+$router->delete('/api/settings/logo', [SettingsController::class, 'resetLogo'], ['auth:settings.manage', 'csrf']);
+$router->get('/api/admin/themes', [ThemeController::class, 'index'], ['auth:settings.manage']);
+$router->post('/api/themes', [ThemeController::class, 'store'], ['auth:settings.manage', 'csrf']);
+$router->put('/api/themes/{id}', [ThemeController::class, 'update'], ['auth:settings.manage', 'csrf']);
+$router->put('/api/themes/{id}/activate', [ThemeController::class, 'activate'], ['auth:settings.manage', 'csrf']);
+$router->delete('/api/themes/{id}', [ThemeController::class, 'destroy'], ['auth:settings.manage', 'csrf']);

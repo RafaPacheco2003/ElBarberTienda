@@ -3,8 +3,8 @@
 // con la misma forma que usaba antes la página (P, SECS, BR, BANNERS…).
 // ============================================================
 const API_URL = "api";
-// Logo del negocio (imagen de respaldo cuando un producto no tiene foto)
-const LOGO = "assets/images/logo/logo.png";
+// Logo del negocio (encabezado, pie y respaldo cuando un producto no tiene foto). Se cambia en el panel.
+let LOGO = "assets/images/logo/logo.png";
 
 // Datos de la página (se llenan en loadSiteData)
 let P = [], // productos: { id, c sección, n nombre, b marca, t tipo, p precio, i foto, imgs, d descripción, f destacado, po precio antes }
@@ -15,7 +15,9 @@ let P = [], // productos: { id, c sección, n nombre, b marca, t tipo, p precio,
   CLIENTS = [], // fotos de clientes
   EVENTS = [], // eventos próximos
   ANNOUNCEMENTS = [], // textos de la barra roja
-  WA_NUMBER = "";
+  WA_NUMBER = "",
+  WA_MESSAGE = "Hola, quiero informes de sus productos.", // mensaje de los botones de WhatsApp
+  CART_TEMPLATE = ""; // estructura del mensaje del carrito (panel → Configuración)
 
 // Ayudas para saber si un producto es de aplicación
 let secApp = {};
@@ -70,4 +72,22 @@ async function loadSiteData() {
   EVENTS = events;
   ANNOUNCEMENTS = announcements;
   WA_NUMBER = settings.whatsappNumber || "";
+  WA_MESSAGE = settings.whatsappMessage || WA_MESSAGE;
+  CART_TEMPLATE = settings.cartTemplate || "";
+  applyTheme(settings.theme);
+  applyLogo(settings.logoUrl);
+}
+
+// Colores del tema activo: variables CSS (--red, --dark…). Se guardan para pintarlos de inmediato la próxima visita.
+function applyTheme(vars) {
+  if (!vars) return;
+  Object.entries(vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+  try {
+    localStorage.setItem("elbarber-theme", JSON.stringify(vars));
+  } catch (e) {}
+}
+function applyLogo(url) {
+  if (!url) return;
+  LOGO = url;
+  document.querySelectorAll(".site-logo").forEach((i) => (i.src = url));
 }

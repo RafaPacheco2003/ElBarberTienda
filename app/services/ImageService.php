@@ -11,7 +11,7 @@ use RuntimeException;
 /** Guarda y borra las imágenes subidas desde el panel en public_html/uploads/<carpeta>/. */
 final class ImageService
 {
-    private const FOLDERS = ['products', 'categories', 'brands', 'hero', 'clients'];
+    private const FOLDERS = ['products', 'categories', 'brands', 'hero', 'clients', 'site'];
 
     // Solo los archivos que creó este servicio (nombre aleatorio de 32 caracteres) se pueden borrar.
     // Las fotos originales del catálogo pueden estar compartidas entre productos, banners y carrusel.

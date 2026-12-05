@@ -16,6 +16,23 @@ const save = () => {
 };
 // Enlace de WhatsApp con el texto ya escrito
 const wa = (x) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(x)}`;
+// Llena la estructura del mensaje (panel → Configuración) con los datos del carrito.
+// Variables: {nombre} {productos} {total} {articulos} {por_confirmar}.
+// Un renglón cuyas variables quedan vacías se quita (ej. "*Cliente:* {nombre}" sin nombre).
+const fillTemplate = (tpl, vals) =>
+  tpl
+    .replace(/\r/g, "")
+    .split("\n")
+    .flatMap((line) => {
+      const keys = [...line.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+      if (keys.length && keys.every((k) => !vals[k])) return [];
+      return [line.replace(/\{(\w+)\}/g, (m, k) => (k in vals ? vals[k] : m))];
+    })
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+const DEFAULT_CART_TEMPLATE =
+  "Hola, quiero consultar disponibilidad:\n\n*Cliente:* {nombre}\n\n*Productos*\n{productos}\n\n*Total: {total}* ({articulos})\n{por_confirmar}";
 // Arma el mensaje del carrito que recibe el vendedor (productos, total y nombre del cliente)
 const msg = (ids) => {
   let tot = 0,
@@ -34,7 +51,13 @@ const msg = (ids) => {
     tot += p.p * c;
     return `• ${c} × ${nx}${c > 1 ? ` (${m0(p.p)} c/u)` : ""} — ${m0(p.p * c)}`;
   });
-  return `Hola, quiero consultar disponibilidad:\n${nm ? `\n*Cliente:* ${nm}\n` : ""}\n*Productos*\n${l.join("\n")}\n\n*Total: ${money(tot)}* (${n} ${n === 1 ? "artículo" : "artículos"})${q ? `\nPrecio por confirmar: ${q} ${q === 1 ? "producto" : "productos"}.` : ""}`;
+  return fillTemplate(CART_TEMPLATE || DEFAULT_CART_TEMPLATE, {
+    nombre: nm,
+    productos: l.join("\n"),
+    total: money(tot),
+    articulos: `${n} ${n === 1 ? "artículo" : "artículos"}`,
+    por_confirmar: q ? `Precio por confirmar: ${q} ${q === 1 ? "producto" : "productos"}.` : "",
+  });
 };
 // Dibuja el carrito: lista, total, contador y enlace de envío por WhatsApp
 function cartUI() {

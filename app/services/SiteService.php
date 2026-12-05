@@ -15,7 +15,8 @@ final class SiteService
     public function __construct(
         private readonly SettingRepository $settings,
         private readonly AnnouncementRepository $announcements,
-        private readonly EventRepository $events
+        private readonly EventRepository $events,
+        private readonly ThemeService $themes
     ) {
     }
 
@@ -23,7 +24,13 @@ final class SiteService
     public function publicSettings(): array
     {
         $all = $this->settings->all();
-        return ['whatsappNumber' => $all['wa_number'] ?? null];
+        return [
+            'whatsappNumber'  => $all['wa_number'] ?? null,
+            'whatsappMessage' => $all['wa_message'] ?? null,
+            'cartTemplate'    => $all['wa_cart_template'] ?? null,
+            'logoUrl'         => $all['logo_url'] ?? null,
+            'theme'           => $this->themes->active()?->cssVariables(),
+        ];
     }
 
     public function announcements(): array
