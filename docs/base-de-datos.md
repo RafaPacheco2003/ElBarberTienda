@@ -369,7 +369,7 @@ Todas las tablas usan InnoDB y `utf8mb4_unicode_ci`.
 |---|---|---|---|---|
 | id | bigint | | PK | |
 | slug | varchar(100) | | UK | |
-| name | varchar(100) | | UK | `Pomadas`, `Cortadoras`… Se crea solo al escribir uno nuevo en el panel |
+| name | varchar(100) | | UK | `Pomadas`, `Cortadoras`… Se administran en Panel → Tipos; también se crean al escribir uno nuevo en el editor de productos. Al eliminar uno, sus productos pasan a otro tipo o quedan sin tipo |
 
 #### `products` — Productos
 | Columna | Tipo | N | Llave | Descripción |
@@ -549,7 +549,7 @@ Todas las tablas usan InnoDB y `utf8mb4_unicode_ci`.
 | Módulo | Permisos |
 |---|---|
 | Productos | `products.view`, `products.create`, `products.update`, `products.delete` |
-| Catálogo | `categories.manage`, `brands.manage` |
+| Catálogo | `categories.manage`, `brands.manage`, `types.manage` (crear, renombrar, unir y eliminar tipos) |
 | Contenido | `hero.manage`, `clients.manage` |
 | Contenido | `locations.manage` (ubicaciones y mapas) |
 | Sistema | `settings.manage` (logo, WhatsApp y colores) |

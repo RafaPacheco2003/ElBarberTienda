@@ -7,7 +7,7 @@ Pages.products = async () => {
   const PER_PAGE = 30;
   let products = [], categories = [], brands = [], types = [];
   const start = params(); // ?edit=ID abre un producto · ?new=1 abre uno nuevo
-  const f = { q: "", cat: "", brand: "", status: "", photo: "", price: "", featured: "", sort: "", page: 1, ...start };
+  const f = { q: "", cat: "", brand: "", type: "", status: "", photo: "", price: "", featured: "", sort: "", page: 1, ...start };
   delete f.edit;
   delete f.new;
   f.page = +f.page || 1;
@@ -48,6 +48,7 @@ Pages.products = async () => {
         (!q || [p.name, p.description, p.category.name, p.type?.name, ...p.brands.map((b) => b.name)].join(" ").toLowerCase().includes(q)) &&
         (!ids || ids.includes(p.category.id)) &&
         (!f.brand || p.brands.some((b) => b.id == f.brand)) &&
+        (!f.type || (f.type === "none" ? !p.type : p.type?.id == f.type)) &&
         Object.entries(FILTERS).every(([k, d]) => !f[k] || d.test(p, f[k])),
     );
     const by = {
@@ -79,7 +80,7 @@ Pages.products = async () => {
       <div class="card filters-card"><div class="filters">
         <div class="search">${icon("search")}<input type="search" id="q" placeholder="Buscar por nombre, marca, tipo…" value="${esc(f.q)}"></div>
         <button type="button" class="btn ln ftoggle" id="ftoggle">${icon("filter")} Filtros</button>
-        <select id="fcat"></select><select id="fbrand"></select>
+        <select id="fcat"></select><select id="fbrand"></select><select id="ftype"></select>
         ${Object.entries(FILTERS).map(([k, d]) => `<select data-f="${k}"><option value="">${d.label}: todos</option>${Object.entries(d.opts).map(([v, l]) => `<option value="${v}"${f[k] == v ? " selected" : ""}>${l}</option>`).join("")}</select>`).join("")}
         <select id="fsort">${Object.entries(SORTS).map(([v, l]) => `<option value="${v}"${f.sort === v ? " selected" : ""}>Orden: ${l}</option>`).join("")}</select>
       </div><div class="chips" id="chips"></div></div>
@@ -95,6 +96,9 @@ Pages.products = async () => {
     $("#fbrand").innerHTML =
       `<option value="">Marca: todas</option>` +
       [...brands].sort((a, b) => a.name.localeCompare(b.name, "es")).map((b) => `<option value="${b.id}"${f.brand == b.id ? " selected" : ""}>${esc(b.name)}</option>`).join("");
+    $("#ftype").innerHTML =
+      `<option value="">Tipo: todos</option><option value="none"${f.type === "none" ? " selected" : ""}>— Sin tipo —</option>` +
+      types.map((t) => `<option value="${t.id}"${f.type == t.id ? " selected" : ""}>${esc(t.name)}</option>`).join("");
   };
 
   const draw = () => {
@@ -109,6 +113,7 @@ Pages.products = async () => {
       f.q && ["q", `“${f.q}”`],
       f.cat && ["cat", catName(f.cat)],
       f.brand && ["brand", brands.find((b) => b.id == f.brand)?.name],
+      f.type && ["type", f.type === "none" ? "Sin tipo" : types.find((t) => t.id == f.type)?.name],
       ...Object.entries(FILTERS).map(([k, d]) => f[k] && [k, d.opts[f[k]]]),
     ].filter(Boolean);
     $("#chips").innerHTML = chips.length
@@ -164,12 +169,13 @@ Pages.products = async () => {
   $("#ftoggle").onclick = () => $(".filters").classList.toggle("show");
   $("#fcat").onchange = (e) => setF("cat", e.target.value);
   $("#fbrand").onchange = (e) => setF("brand", e.target.value);
+  $("#ftype").onchange = (e) => setF("type", e.target.value);
   $("#fsort").onchange = (e) => setF("sort", e.target.value);
   $$("[data-f]").forEach((s) => (s.onchange = () => setF(s.dataset.f, s.value)));
   $("#chips").onclick = (e) => {
     const k = e.target.closest("[data-clear]")?.dataset.clear;
     if (!k) return;
-    (k === "all" ? ["q", "cat", "brand", ...Object.keys(FILTERS)] : [k]).forEach((x) => (f[x] = ""));
+    (k === "all" ? ["q", "cat", "brand", "type", ...Object.keys(FILTERS)] : [k]).forEach((x) => (f[x] = ""));
     $("#q").value = f.q;
     fillSelects();
     $$("[data-f]").forEach((s) => (s.value = f[s.dataset.f]));

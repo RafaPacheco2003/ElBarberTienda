@@ -50,6 +50,7 @@ async function navigate() {
       "admin/categories",
       "admin/brands",
       "product-types",
+      user.can("types.manage") && "admin/product-types",
       user.can("hero.manage") && "admin/hero-slides",
       user.can("hero.manage") && "events",
       user.can("clients.manage") && "admin/clients",

@@ -18,6 +18,7 @@ use App\Controllers\ClientController;
 use App\Controllers\HeroController;
 use App\Controllers\LocationController;
 use App\Controllers\ProductController;
+use App\Controllers\ProductTypeController;
 use App\Controllers\SettingsController;
 use App\Controllers\SiteController;
 use App\Controllers\ThemeController;
@@ -50,6 +51,12 @@ $router->delete('/api/products/{id}', [ProductController::class, 'destroy'], ['a
 $router->post('/api/products/{id}/images', [ProductController::class, 'storeImage'], ['auth:products.update', 'csrf']);
 $router->put('/api/products/{id}/images/order', [ProductController::class, 'reorderImages'], ['auth:products.update', 'csrf']);
 $router->delete('/api/products/{id}/images/{imageId}', [ProductController::class, 'destroyImage'], ['auth:products.update', 'csrf']);
+
+// ---------- Panel: tipos de producto ----------
+$router->get('/api/admin/product-types', [ProductTypeController::class, 'adminIndex'], ['auth']);
+$router->post('/api/product-types', [ProductTypeController::class, 'store'], ['auth:types.manage', 'csrf']);
+$router->put('/api/product-types/{id}', [ProductTypeController::class, 'update'], ['auth:types.manage', 'csrf']);
+$router->delete('/api/product-types/{id}', [ProductTypeController::class, 'destroy'], ['auth:types.manage', 'csrf']);
 
 // ---------- Panel: categorías ----------
 $router->get('/api/admin/categories', [CategoryController::class, 'adminIndex'], ['auth']);
