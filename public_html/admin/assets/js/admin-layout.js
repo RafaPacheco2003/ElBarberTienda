@@ -134,11 +134,13 @@ function imageProblem(file) {
   if (file.size > MAX_IMAGE_MB * 1024 * 1024) return `La imagen pesa ${(file.size / 1048576).toFixed(1)} MB; el máximo es ${MAX_IMAGE_MB} MB.`;
   return null;
 }
-// Cuadro para soltar o elegir una imagen
+// Cuadro para soltar o elegir una imagen (clic = abre el selector de archivos)
 function dropZone(el, onFile) {
-  const input = Object.assign(document.createElement("input"), { type: "file", accept: "image/jpeg,image/png,image/webp", hidden: true });
+  // El input cubre toda la zona (invisible): el clic del usuario cae directo en él y el navegador abre
+  // el selector de archivos. Abrirlo por código (input.click() en un input oculto) falla en Safari y a veces en Chrome.
+  const input = Object.assign(document.createElement("input"), { type: "file", accept: ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp", className: "drop-input", title: "" });
+  input.setAttribute("aria-label", "Elegir imagen");
   el.append(input);
-  el.onclick = (e) => e.target !== input && input.click();
   const pick = (file) => {
     const problem = imageProblem(file);
     if (problem) return toast(problem, true);

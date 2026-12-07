@@ -595,3 +595,7 @@ div.f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(-
 .eo > span { width: 20px; height: 20px; border-radius: 50%; background: #ececef; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--mu); }
 .eo .btn.ic { padding: 5px; }
 @media (max-width: 760px) { .btabs button svg { display: none; } }
+
+/* Zona para subir imágenes: el input de archivo invisible ocupa toda la zona para recibir el clic */
+.drop { position: relative; }
+.drop .drop-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; z-index: 1; }
