@@ -3,3 +3,4 @@ config/*.php
 storage/logs/*.log
 .DS_Store
 storage/ratelimit/
+storage/migrations.state*

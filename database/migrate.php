@@ -11,6 +11,7 @@ declare(strict_types=1);
  */
 
 use App\Core\Config;
+use App\Core\Migrator;
 
 if (PHP_SAPI !== 'cli') {
     exit('Solo desde la terminal.');
@@ -31,31 +32,5 @@ if (in_array('--fresh', $argv, true)) {
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
 }
 
-$pdo->exec('CREATE TABLE IF NOT EXISTS migrations (
-    name       VARCHAR(255) NOT NULL PRIMARY KEY,
-    applied_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
-
-$applied = $pdo->query('SELECT name FROM migrations')->fetchAll(PDO::FETCH_COLUMN);
-$files = glob(__DIR__ . '/migrations/*.sql');
-sort($files);
-
-$pending = 0;
-foreach ($files as $file) {
-    $name = basename($file);
-    if (in_array($name, $applied, true)) {
-        continue;
-    }
-    // Quita comentarios y separa por ";" al final de línea
-    $sql = preg_replace('/^\s*--.*$/m', '', (string) file_get_contents($file));
-    foreach (preg_split('/;\s*$/m', $sql) as $statement) {
-        if (trim($statement) !== '') {
-            $pdo->exec($statement);
-        }
-    }
-    $pdo->prepare('INSERT INTO migrations (name) VALUES (?)')->execute([$name]);
-    echo "Aplicada: {$name}\n";
-    $pending++;
-}
-
-echo $pending ? "Listo.\n" : "No hay migraciones pendientes.\n";
+$applied = (new Migrator($pdo))->run(__DIR__ . '/migrations', static fn (string $line) => print($line . "\n"));
+echo $applied ? "Listo.\n" : "No hay migraciones pendientes.\n";

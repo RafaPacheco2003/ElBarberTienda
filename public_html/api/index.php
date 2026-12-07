@@ -7,7 +7,9 @@ declare(strict_types=1);
  * El código de la aplicación vive FUERA de public_html para que nadie pueda abrirlo desde el navegador.
  */
 
+use App\Core\Config;
 use App\Core\ExceptionHandler;
+use App\Core\Migrator;
 use App\Core\RateLimiter;
 use App\Core\Request;
 use App\Core\Router;
@@ -46,6 +48,12 @@ try {
 try {
     // Límite general por IP: 240 peticiones por minuto (una visita normal a la tienda hace ~12)
     $container->get(RateLimiter::class)->hit('api|' . RateLimiter::clientIp(), 240, 60);
+
+    // Después de subir cambios: aplica solas las migraciones nuevas de database/migrations/
+    // (solo toca la base de datos cuando esa carpeta cambió). Se apaga con 'auto_migrate' => false.
+    if ($container->get(Config::class)->get('app.auto_migrate') !== false) {
+        Migrator::autoRun(static fn () => $container->get(PDO::class), BASE_PATH . '/database/migrations', BASE_PATH . '/storage/migrations.state');
+    }
 
     $router = new Router($container, [
         'auth'     => AuthMiddleware::class,

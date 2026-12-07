@@ -62,14 +62,16 @@ php database/user.php --email=tu@correo.com --username=nuevo    # cambiar usuari
 ## Subir a Hostinger
 
 1. Sube **el contenido** de `public_html/` a la carpeta `public_html` del dominio.
-2. Sube `app/`, `config/`, `routes/`, `storage/` y `bootstrap.php` **una carpeta arriba** de `public_html` (no quedan públicos).
+2. Sube `app/`, `config/`, `routes/`, `storage/`, `database/` y `bootstrap.php` **una carpeta arriba** de `public_html` (no quedan públicos).
 3. En el servidor, `config/config.php` con `'debug' => false`. Si la BD está en el mismo hosting, el host puede ser `localhost`.
 4. `storage/logs/` y `public_html/uploads/` deben poder escribirse (permisos 755).
 
 ### Migraciones pendientes
 
-Se aplican **después** de publicar el código nuevo (local y producción comparten la misma base de datos):
-muévelas a `database/migrations/` y corre `php database/migrate.php`.
+**Se aplican solas:** después de subir los cambios (incluida la carpeta `database/`), la primera visita a la tienda
+o al panel aplica las migraciones nuevas. Solo revisa la base de datos cuando cambia `database/migrations/`, así que
+no hace más lenta la página. El resultado queda en `storage/logs/app.log`; si alguna falla, corrígela y corre
+`php database/migrate.php` a mano. Para apagarlo: `'auto_migrate' => false` dentro de `'app'` en `config/config.php`.
 
 - `005_drop_category_brand.sql` — quita la columna `categories.brand_id`, que ya no se usa.
 - `010_add_usernames.sql` — **el panel ahora inicia sesión con nombre de usuario** (no con correo). A cada usuario
