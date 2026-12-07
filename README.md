@@ -51,7 +51,9 @@ php -S localhost:8000 -t public_html dev-server.php
 
 ```bash
 php database/migrate.php                     # crea las tablas pendientes
-php database/seed.php --admin-email=tu@correo.com --admin-password='ContraseñaSegura'
+php database/seed.php --admin-user=admin --admin-email=tu@correo.com --admin-password='ContraseñaSegura'
+php database/user.php --list                                   # usuarios del panel y su nombre de usuario
+php database/user.php --email=tu@correo.com --username=nuevo    # cambiar usuario (y --password='…')
 ```
 
 `seed.php` solo corre con la BD vacía. `php database/migrate.php --fresh` borra todo y empieza de cero
@@ -70,6 +72,11 @@ Se aplican **después** de publicar el código nuevo (local y producción compar
 muévelas a `database/migrations/` y corre `php database/migrate.php`.
 
 - `005_drop_category_brand.sql` — quita la columna `categories.brand_id`, que ya no se usa.
+- `010_add_usernames.sql` — **el panel ahora inicia sesión con nombre de usuario** (no con correo). A cada usuario
+  se le pone como usuario lo que va antes de la "@" de su correo (ej. `juan.perez@gmail.com` → `juan.perez`).
+  Sube el código y corre la migración juntos: el código nuevo ya no acepta el correo.
+- `011_add_hero_design_and_store_options.sql` — constructor de banners (columna `hero_slides.design`), opción de
+  precios en el mensaje del carrito (apagada) y colores del tema en el panel (encendido).
 - `008_move_brand_lines_into_categories.sql` — Nish Man, Elegance, Level 3, 4 X 4, Tok, One Religion y Otras marcas
   eran marcas usadas como categorías: sus productos pasan a "Productos de aplicación" y esas categorías se eliminan.
 
@@ -88,6 +95,17 @@ muévelas a `database/migrations/` y corre `php database/migrate.php`.
 | POST/PUT/DELETE | `/api/products…`, `/api/categories…`, `/api/brands…`, `/api/hero-slides…`, `/api/clients…` | panel + permiso + CSRF |
 
 El detalle está en `routes/api.php`.
+
+### Seguridad
+
+- **Inyección SQL:** todas las consultas usan PDO con consultas preparadas reales (`ATTR_EMULATE_PREPARES = false`)
+  y sin múltiples sentencias por llamada. Los nombres de columna nunca vienen del usuario.
+- **Límite de peticiones (rate limiting)** por IP, guardado en `storage/ratelimit/` (debe poder escribirse):
+  toda la API 240/min · cambios del panel 60/min · subida de imágenes 30/min · login 20/min.
+  Inicio de sesión: 5 contraseñas incorrectas del mismo usuario (o 20 desde la misma IP) bloquean 15 minutos.
+- **Imágenes:** extensión .jpg/.jpeg/.png/.webp, tipo real por contenido (finfo), que se pueda leer como imagen
+  (getimagesize), máximo 5 MB y 40 MP. Se guardan con nombre aleatorio y la extensión de su tipo real.
+- **Enlaces de la portada:** solo secciones de la página (`#tienda`) o `https://` (nunca `javascript:`).
 
 ## Qué editar
 

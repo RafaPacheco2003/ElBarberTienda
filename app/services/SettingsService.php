@@ -7,7 +7,7 @@ namespace App\Services;
 use App\Repositories\SettingRepository;
 use App\Validators\SettingsValidator;
 
-/** Ajustes de la tienda que se editan en el panel: WhatsApp, mensaje del carrito y logo. */
+/** Ajustes de la tienda que se editan en el panel: WhatsApp, mensaje del carrito, logo y colores del panel. */
 final class SettingsService
 {
     public const DEFAULT_LOGO = 'assets/images/logo/logo.png';
@@ -27,6 +27,8 @@ final class SettingsService
             'whatsappNumber'  => $s['wa_number'] ?? '',
             'whatsappMessage' => $s['wa_message'] ?? '',
             'cartTemplate'    => $s['wa_cart_template'] ?? '',
+            'cartShowPrices'  => ($s['wa_cart_show_prices'] ?? '0') === '1',
+            'adminUseTheme'   => ($s['admin_use_theme'] ?? '1') === '1',
             'logoUrl'         => $s['logo_url'] ?? self::DEFAULT_LOGO,
             'defaultLogoUrl'  => self::DEFAULT_LOGO,
             'activeThemeId'   => $this->themes->active()?->id(),
@@ -39,6 +41,8 @@ final class SettingsService
         $this->settings->set('wa_number', preg_replace('/\D+/', '', $data['whatsappNumber']), $userId);
         $this->settings->set('wa_message', $data['whatsappMessage'], $userId);
         $this->settings->set('wa_cart_template', str_replace("\r", '', $data['cartTemplate']), $userId);
+        $this->settings->set('wa_cart_show_prices', $data['cartShowPrices'] ? '1' : '0', $userId);
+        $this->settings->set('admin_use_theme', $data['adminUseTheme'] ? '1' : '0', $userId);
         return $this->get();
     }
 

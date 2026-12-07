@@ -129,6 +129,7 @@ final class HeroService
             'text_color'           => $data['textColor'],
             'background_dim'       => $data['backgroundDim'],
             'background_blur'      => $data['backgroundBlur'],
+            'design'               => json_encode($data['design'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
             'event_id'             => $data['type'] === 'event' ? $data['eventId'] : null,
             'sort_order'           => $data['sortOrder'] ?? 0,
             'is_active'            => $data['isActive'],

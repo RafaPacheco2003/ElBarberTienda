@@ -18,7 +18,8 @@ let P = [], // productos: { id, c sección, n nombre, b marca, t tipo, p precio,
   ANNOUNCEMENTS = [], // textos de la barra roja
   WA_NUMBER = "",
   WA_MESSAGE = "Hola, quiero informes de sus productos.", // mensaje de los botones de WhatsApp
-  CART_TEMPLATE = ""; // estructura del mensaje del carrito (panel → Configuración)
+  CART_TEMPLATE = "", // estructura del mensaje del carrito (panel → Configuración)
+  CART_SHOW_PRICES = false; // ¿el mensaje del carrito lleva precios y total? (panel → Configuración)
 
 // Ayudas para saber si un producto es de aplicación.
 // HAS_APP: existe una categoría que agrupa subcategorías ("APP"). Si no, "APP" apunta a la categoría APP_NAME.
@@ -84,6 +85,7 @@ async function loadSiteData() {
   WA_NUMBER = settings.whatsappNumber || "";
   WA_MESSAGE = settings.whatsappMessage || WA_MESSAGE;
   CART_TEMPLATE = settings.cartTemplate || "";
+  CART_SHOW_PRICES = !!settings.cartShowPrices;
   applyTheme(settings.theme);
   applyLogo(settings.logoUrl);
 }
@@ -99,5 +101,13 @@ function applyTheme(vars) {
 function applyLogo(url) {
   if (!url) return;
   LOGO = url;
-  document.querySelectorAll(".site-logo").forEach((i) => (i.src = url));
+  document.querySelectorAll(".site-logo").forEach((i) => i.getAttribute("src") !== url && (i.src = url));
+  try {
+    localStorage.setItem("elbarber-logo", url);
+  } catch (e) {}
 }
+// El logo de la visita anterior se pone de inmediato (sin esperar a la API)
+try {
+  const savedLogo = localStorage.getItem("elbarber-logo");
+  if (savedLogo && /^(assets|uploads)\/[\w\/.-]+$/.test(savedLogo)) applyLogo(savedLogo);
+} catch (e) {}

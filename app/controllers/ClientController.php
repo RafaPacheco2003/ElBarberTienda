@@ -35,6 +35,11 @@ final class ClientController
         return Response::json($this->clients->update($request->intParam('id'), $request->all()));
     }
 
+    public function uploadImage(Request $request): Response
+    {
+        return Response::json($this->clients->replaceImage($request->intParam('id'), $request->file('image')));
+    }
+
     public function destroy(Request $request): Response
     {
         $this->clients->delete($request->intParam('id'));

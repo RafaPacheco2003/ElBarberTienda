@@ -43,6 +43,10 @@ abstract class Repository
     /** ¿Hay otra fila (distinta de $exceptId) con ese valor en la columna? */
     protected function valueExists(string $column, mixed $value, ?int $exceptId): bool
     {
+        // El nombre de columna va dentro del SQL (no puede ir como "?"): solo letras minúsculas y "_"
+        if (preg_match('/^[a-z_]+$/', $column) !== 1) {
+            throw new \InvalidArgumentException("Columna no permitida: {$column}");
+        }
         $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM ' . static::TABLE . " WHERE {$column} = ? AND id <> ?");
         $stmt->execute([$value, $exceptId ?? 0]);
         return (int) $stmt->fetchColumn() > 0;

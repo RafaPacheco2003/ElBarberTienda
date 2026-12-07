@@ -150,6 +150,12 @@ abstract class Validator
         return isset($this->errors[$field]);
     }
 
+    /** Valor tal como llegó (sin validar), para reglas compuestas como listas u objetos. */
+    protected function raw(string $field): mixed
+    {
+        return $this->data[$field] ?? null;
+    }
+
     protected function value(string $field): mixed
     {
         return $this->clean[$field] ?? null;

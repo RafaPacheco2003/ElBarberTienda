@@ -36,4 +36,9 @@ final class ClientRepository extends Repository
     {
         $this->updateRow($id, $data);
     }
+
+    public function updateImage(int $id, string $imageUrl): void
+    {
+        $this->pdo->prepare('UPDATE client_photos SET image_url = ? WHERE id = ?')->execute([$imageUrl, $id]);
+    }
 }

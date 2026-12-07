@@ -125,8 +125,11 @@ async function run(fn, okText = "Listo") {
 }
 // Revisa la imagen antes de subirla (el servidor lo vuelve a revisar)
 const MAX_IMAGE_MB = 5;
+const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
 function imageProblem(file) {
-  if (file.type === "image/svg+xml") return "Los logos SVG no se aceptan por seguridad. Expórtalo como PNG (con fondo transparente).";
+  const ext = (file.name.match(/\.([^.]+)$/) || [])[1]?.toLowerCase() || "";
+  if (file.type === "image/svg+xml" || ext === "svg") return "Los logos SVG no se aceptan por seguridad. Expórtalo como PNG (con fondo transparente).";
+  if (!IMAGE_EXTENSIONS.includes(ext)) return `“${file.name}” no tiene extensión .jpg, .jpeg, .png o .webp.`;
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return `“${file.name}” no es JPG, PNG o WEBP.`;
   if (file.size > MAX_IMAGE_MB * 1024 * 1024) return `La imagen pesa ${(file.size / 1048576).toFixed(1)} MB; el máximo es ${MAX_IMAGE_MB} MB.`;
   return null;
@@ -170,7 +173,7 @@ function requireUser() {
     AdminApi.setCsrf(csrfToken);
     user.can = (p) => !p || user.permissions.includes(p);
     $("#side").innerHTML =
-      `<div class="logo"><img src="../assets/images/logo/logo.png" alt=""><div>EL BARBER<small>PANEL</small></div></div>` +
+      `<div class="logo"><img class="site-logo" src="${esc(img(Brand.logo()))}" alt=""><div>EL BARBER<small>PANEL</small></div></div>` +
       NAV.filter((n) => user.can(n.perm))
         .map((n) => `<a href="${link(n.route)}" data-route="${n.route}">${icon(n.icon)}<span>${n.label}</span></a>`)
         .join("") +

@@ -34,7 +34,7 @@ async function navigate() {
 
 (async () => {
   // Barra superior y menú en celular
-  $("#topbar").innerHTML = `<button id="menu" aria-label="Abrir menú">${icon("menu")}</button><img src="../assets/images/logo/logo.png" alt=""><b>EL BARBER · PANEL</b>`;
+  $("#topbar").innerHTML = `<button id="menu" aria-label="Abrir menú">${icon("menu")}</button><img class="site-logo" src="${esc(img(Brand.logo()))}" alt=""><b>EL BARBER · PANEL</b>`;
   $("#menu").onclick = () => document.body.classList.add("nav-open");
   $(".scrim-nav").onclick = () => document.body.classList.remove("nav-open");
 

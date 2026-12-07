@@ -9,7 +9,7 @@
     err.textContent = "";
     f.querySelector("button").disabled = true;
     try {
-      await AdminApi.post("auth/login", { email: f.email.value, password: f.password.value });
+      await AdminApi.post("auth/login", { username: f.username.value.trim().toLowerCase(), password: f.password.value });
       location.href = "index.html";
     } catch (x) {
       err.textContent = x.message;

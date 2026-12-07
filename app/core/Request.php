@@ -57,9 +57,11 @@ final class Request
         return $this->path;
     }
 
+    /** Parámetro de la dirección (?clave=valor). Solo texto: "?x[]=1" se ignora. */
     public function query(string $key, mixed $default = null): mixed
     {
-        return $this->query[$key] ?? $default;
+        $value = $this->query[$key] ?? null;
+        return is_string($value) ? $value : $default;
     }
 
     public function input(string $key, mixed $default = null): mixed
@@ -72,10 +74,14 @@ final class Request
         return $this->body;
     }
 
+    /** Un solo archivo subido ("image[]" con varios archivos se ignora). */
     public function file(string $key): ?array
     {
         $file = $this->files[$key] ?? null;
-        return is_array($file) && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE ? $file : null;
+        if (!is_array($file) || !is_string($file['tmp_name'] ?? null)) {
+            return null;
+        }
+        return ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE ? $file : null;
     }
 
     public function header(string $name): ?string

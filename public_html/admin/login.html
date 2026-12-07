@@ -7,18 +7,19 @@
 <title>Iniciar sesión · Panel El Barber</title>
 <link rel="icon" href="../favicon.ico">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/admin.css?v=4">
+<link rel="stylesheet" href="assets/css/admin.css?v=9">
 </head>
 <body class="login">
 <form id="login" novalidate>
-  <img src="../assets/images/logo/logo.png" alt="El Barber">
+  <img class="site-logo" src="../assets/images/logo/logo.png" alt="El Barber">
   <h1>Panel de administración</h1><p class="sub">Inicia sesión para administrar la tienda.</p>
-  <label class="f">Correo<input type="email" name="email" autocomplete="username" required></label>
+  <label class="f">Usuario<input type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="50" required></label>
   <label class="f">Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
   <p class="err" id="err"></p>
   <button class="btn red">Entrar</button>
 </form>
-<script src="assets/js/admin-api.js?v=6"></script>
-<script src="assets/js/login.js?v=4"></script>
+<script src="assets/js/admin-api.js?v=7"></script>
+<script src="assets/js/brand.js?v=1"></script>
+<script src="assets/js/login.js?v=5"></script>
 </body>
 </html>

@@ -42,6 +42,15 @@ final class ClientService
         return $this->findOrFail($id)->toArray();
     }
 
+    /** Cambia la foto: guarda la nueva y borra la anterior. */
+    public function replaceImage(int $id, ?array $file): array
+    {
+        $client = $this->findOrFail($id);
+        $this->clients->updateImage($id, $this->images->store($file, 'clients'));
+        $this->images->delete($client->imageUrl());
+        return $this->findOrFail($id)->toArray();
+    }
+
     public function delete(int $id): void
     {
         $client = $this->findOrFail($id);

@@ -26,8 +26,8 @@ final class AccessSeeder
     {
     }
 
-    /** @return array{email: string, password: string} */
-    public function run(string $name, string $email, string $password): array
+    /** @return array{username: string, email: string, password: string} */
+    public function run(string $name, string $username, string $email, string $password): array
     {
         $insertPermission = $this->pdo->prepare('INSERT INTO permissions (slug, name, module) VALUES (?, ?, ?)');
         $permissionIds = [];
@@ -47,9 +47,9 @@ final class AccessSeeder
             }
         }
 
-        $this->pdo->prepare('INSERT INTO users (role_id, name, email, password_hash) VALUES (?, ?, ?, ?)')
-            ->execute([$roleIds['admin'], $name, strtolower($email), password_hash($password, PASSWORD_DEFAULT)]);
+        $this->pdo->prepare('INSERT INTO users (role_id, name, username, email, password_hash) VALUES (?, ?, ?, ?, ?)')
+            ->execute([$roleIds['admin'], $name, strtolower($username), strtolower($email), password_hash($password, PASSWORD_DEFAULT)]);
 
-        return ['email' => $email, 'password' => $password];
+        return ['username' => strtolower($username), 'email' => $email, 'password' => $password];
     }
 }

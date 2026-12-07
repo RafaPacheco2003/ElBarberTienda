@@ -28,6 +28,8 @@ final class SiteService
             'whatsappNumber'  => $all['wa_number'] ?? null,
             'whatsappMessage' => $all['wa_message'] ?? null,
             'cartTemplate'    => $all['wa_cart_template'] ?? null,
+            'cartShowPrices'  => ($all['wa_cart_show_prices'] ?? '0') === '1',
+            'adminUseTheme'   => ($all['admin_use_theme'] ?? '1') === '1',
             'logoUrl'         => $all['logo_url'] ?? null,
             'theme'           => $this->themes->active()?->cssVariables(),
         ];

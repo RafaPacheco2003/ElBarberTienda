@@ -15,12 +15,32 @@ final class UserRepository
     {
     }
 
+    public function findByUsername(string $username): ?User
+    {
+        $stmt = $this->pdo->prepare(self::SELECT . ' WHERE u.username = ?');
+        $stmt->execute([mb_strtolower($username)]);
+        $row = $stmt->fetch();
+        return $row ? User::fromRow($row) : null;
+    }
+
     public function findByEmail(string $email): ?User
     {
         $stmt = $this->pdo->prepare(self::SELECT . ' WHERE u.email = ?');
         $stmt->execute([strtolower($email)]);
         $row = $stmt->fetch();
         return $row ? User::fromRow($row) : null;
+    }
+
+    public function usernameExists(string $username, int $exceptId): bool
+    {
+        $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM users WHERE username = ? AND id <> ?');
+        $stmt->execute([mb_strtolower($username), $exceptId]);
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    public function updateUsername(int $id, string $username): void
+    {
+        $this->pdo->prepare('UPDATE users SET username = ? WHERE id = ?')->execute([mb_strtolower($username), $id]);
     }
 
     public function findById(int $id): ?User

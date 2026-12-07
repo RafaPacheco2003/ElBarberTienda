@@ -37,10 +37,18 @@ final class Hero
             'textColor'          => $row['text_color'],
             'backgroundDim'      => (int) $row['background_dim'],
             'backgroundBlur'     => (bool) $row['background_blur'],
+            'design'             => self::design($row['design'] ?? null),
             'eventId'            => $row['event_id'] !== null ? (int) $row['event_id'] : null,
             'sortOrder'          => (int) $row['sort_order'],
             'isActive'           => (bool) $row['is_active'],
         ], $images);
+    }
+
+    /** Opciones del constructor, siempre completas (las que falten toman su valor por defecto). */
+    private static function design(?string $json): array
+    {
+        $decoded = $json !== null ? json_decode($json, true) : null;
+        return HeroDesign::sanitize(is_array($decoded) ? $decoded : [])[0];
     }
 
     public function backgroundUrl(): ?string

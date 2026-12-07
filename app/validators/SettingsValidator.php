@@ -13,6 +13,8 @@ final class SettingsValidator extends Validator
         $this->string('whatsappNumber', true, 20);
         $this->string('whatsappMessage', true, 300);
         $this->string('cartTemplate', true, 2000);
+        $this->boolean('cartShowPrices', false);
+        $this->boolean('adminUseTheme', true);
 
         $number = preg_replace('/\D+/', '', (string) $this->value('whatsappNumber'));
         if ($this->value('whatsappNumber') !== null && !preg_match('/^\d{11,15}$/', $number)) {

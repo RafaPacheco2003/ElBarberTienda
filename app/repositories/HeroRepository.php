@@ -14,7 +14,7 @@ final class HeroRepository extends Repository
     protected const COLUMNS = [
         'type', 'eyebrow', 'title', 'title_highlight', 'body', 'video_url', 'cta_label', 'cta_url',
         'cta_category_id', 'show_whatsapp_button', 'theme', 'layout', 'title_size', 'background_color',
-        'accent_color', 'text_color', 'background_dim', 'background_blur', 'event_id', 'sort_order', 'is_active',
+        'accent_color', 'text_color', 'background_dim', 'background_blur', 'design', 'event_id', 'sort_order', 'is_active',
     ];
 
     /** @return Hero[] */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Validators;
 
 use App\Core\Validator;
+use App\Models\HeroDesign;
 
 final class HeroValidator extends Validator
 {
@@ -37,6 +38,20 @@ final class HeroValidator extends Validator
         $this->integer('sortOrder', false);
         $this->boolean('isActive', true);
 
+        // Opciones del constructor (lista blanca: lo desconocido se descarta)
+        [$design, $errors] = HeroDesign::sanitize($this->raw('design'));
+        foreach ($errors as $key => $message) {
+            $this->fail("design.{$key}", $message);
+        }
+        $this->set('design', $design);
+
+        // Enlaces que terminan dentro de href/src: nunca "javascript:" ni otros esquemas
+        if ($this->value('ctaUrl') !== null && preg_match(HeroDesign::LINK_PATTERN, $this->value('ctaUrl')) !== 1) {
+            $this->fail('ctaUrl', 'Usa una sección de la página (ej. #tienda) o una dirección que empiece con https://');
+        }
+        if ($this->value('videoUrl') !== null && preg_match('~^(uploads/[A-Za-z0-9_./-]+\.(mp4|webm)|https://[^\s"\'<>]+)$~', $this->value('videoUrl')) !== 1) {
+            $this->fail('videoUrl', 'La ruta del video debe ser un archivo .mp4 o .webm de uploads/ o una dirección https://');
+        }
         if ($this->value('type') === 'video' && $this->value('videoUrl') === null) {
             $this->fail('videoUrl', 'Un banner de video necesita la ruta del video.');
         }

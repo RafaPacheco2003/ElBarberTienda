@@ -19,12 +19,14 @@ const wa = (x) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(x)}`;
 // Llena la estructura del mensaje (panel → Configuración) con los datos del carrito.
 // Variables: {nombre} {productos} {total} {articulos} {por_confirmar}.
 // Un renglón cuyas variables quedan vacías se quita (ej. "*Cliente:* {nombre}" sin nombre).
-const fillTemplate = (tpl, vals) =>
+// drop: variables cuyo renglón se quita completo (sin precios: {total} y {por_confirmar}).
+const fillTemplate = (tpl, vals, drop = []) =>
   tpl
     .replace(/\r/g, "")
     .split("\n")
     .flatMap((line) => {
       const keys = [...line.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+      if (keys.some((k) => drop.includes(k))) return [];
       if (keys.length && keys.every((k) => !vals[k])) return [];
       return [line.replace(/\{(\w+)\}/g, (m, k) => (k in vals ? vals[k] : m))];
     })
@@ -33,7 +35,8 @@ const fillTemplate = (tpl, vals) =>
     .trim();
 const DEFAULT_CART_TEMPLATE =
   "Hola, quiero consultar disponibilidad:\n\n*Cliente:* {nombre}\n\n*Productos*\n{productos}\n\n*Total: {total}* ({articulos})\n{por_confirmar}";
-// Arma el mensaje del carrito que recibe el vendedor (productos, total y nombre del cliente)
+// Arma el mensaje del carrito que recibe el vendedor (productos, nombre del cliente y,
+// si está activado en el panel, precios y total)
 const msg = (ids) => {
   let tot = 0,
     n = 0,
@@ -44,6 +47,7 @@ const msg = (ids) => {
       c = cart[i];
     n += c;
     const nx = p.n + (p.b && !p.n.toLowerCase().includes(p.b.toLowerCase()) ? ` (${p.b})` : "");
+    if (!CART_SHOW_PRICES) return `• ${c} × ${nx}`;
     if (p.p == null) {
       q++;
       return `• ${c} × ${nx} — precio por confirmar`;
@@ -57,7 +61,7 @@ const msg = (ids) => {
     total: money(tot),
     articulos: `${n} ${n === 1 ? "artículo" : "artículos"}`,
     por_confirmar: q ? `Precio por confirmar: ${q} ${q === 1 ? "producto" : "productos"}.` : "",
-  });
+  }, CART_SHOW_PRICES ? [] : ["total", "por_confirmar"]);
 };
 // Dibuja el carrito: lista, total, contador y enlace de envío por WhatsApp
 function cartUI() {

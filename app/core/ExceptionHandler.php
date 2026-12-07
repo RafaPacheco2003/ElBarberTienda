@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Exceptions\NotFoundException;
+use App\Exceptions\TooManyRequestsException;
 use App\Exceptions\UnauthorizedException;
 use App\Exceptions\ValidationException;
 use PDOException;
@@ -23,6 +24,8 @@ final class ExceptionHandler
             $e instanceof ValidationException   => Response::json(['message' => $e->getMessage(), 'errors' => $e->errors()], 422),
             $e instanceof NotFoundException     => Response::json(['message' => $e->getMessage()], 404),
             $e instanceof UnauthorizedException => Response::json(['message' => $e->getMessage()], $e->status()),
+            $e instanceof TooManyRequestsException => Response::json(['message' => $e->getMessage(), 'retryAfter' => $e->retryAfter()], 429)
+                ->withHeader('Retry-After', (string) $e->retryAfter()),
             default                             => $this->serverError($e),
         };
     }

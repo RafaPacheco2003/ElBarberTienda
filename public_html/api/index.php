@@ -8,10 +8,12 @@ declare(strict_types=1);
  */
 
 use App\Core\ExceptionHandler;
+use App\Core\RateLimiter;
 use App\Core\Request;
 use App\Core\Router;
 use App\Middlewares\AuthMiddleware;
 use App\Middlewares\CsrfMiddleware;
+use App\Middlewares\ThrottleMiddleware;
 
 // Error antes de que exista el manejador normal (falta config.php, error fatal…):
 // responde JSON con un mensaje claro y lo deja en storage/logs/app.log
@@ -42,7 +44,14 @@ try {
 }
 
 try {
-    $router = new Router($container, ['auth' => AuthMiddleware::class, 'csrf' => CsrfMiddleware::class]);
+    // Límite general por IP: 240 peticiones por minuto (una visita normal a la tienda hace ~12)
+    $container->get(RateLimiter::class)->hit('api|' . RateLimiter::clientIp(), 240, 60);
+
+    $router = new Router($container, [
+        'auth'     => AuthMiddleware::class,
+        'csrf'     => CsrfMiddleware::class,
+        'throttle' => ThrottleMiddleware::class,
+    ]);
     require BASE_PATH . '/routes/api.php';
     $response = $router->dispatch(Request::fromGlobals());
 } catch (Throwable $e) {

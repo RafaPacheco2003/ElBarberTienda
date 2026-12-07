@@ -109,12 +109,24 @@ async function crudPage(cfg) {
       </form>`;
     const form = $("form", dlg);
     $$("[data-close]", dlg).forEach((b) => (b.onclick = () => dlg.close()));
-    if (cfg.extra) isNew && !cfg.extraOnCreate ? ($("#extra", dlg).innerHTML = `<p class="hint">Guarda primero para poder agregar imágenes.</p>`) : cfg.extra(row, $("#extra", dlg), refresh);
+    // Al crear: si el formulario ya pide la imagen (campo "file"), la sección extra no hace falta
+    const hasFile = fields.some((f) => f.type === "file");
+    if (cfg.extra && isNew && !cfg.extraOnCreate && hasFile) $("#extra", dlg).hidden = true;
+    else if (cfg.extra) isNew && !cfg.extraOnCreate ? ($("#extra", dlg).innerHTML = `<p class="hint">Guarda primero para poder agregar imágenes.</p>`) : cfg.extra(row, $("#extra", dlg), refresh);
 
     form.onsubmit = async (e) => {
       e.preventDefault();
       $$("[data-err]", dlg).forEach((x) => (x.textContent = ""));
       $("#ferr", dlg).textContent = "";
+      // La imagen se revisa antes de enviarla (tipo, extensión y peso); el servidor lo vuelve a revisar
+      for (const f of fields.filter((x) => x.type === "file")) {
+        const file = form.elements[f.name].files[0];
+        const problem = file && imageProblem(file);
+        if (problem) {
+          dlg.querySelector(`[data-err="${f.name}"]`).textContent = problem;
+          return;
+        }
+      }
       let body = cfg.toPayload ? cfg.toPayload(readForm(form, fields)) : readForm(form, fields);
       if (isNew && cfg.multipartCreate) {
         const fd = new FormData();
@@ -126,7 +138,7 @@ async function crudPage(cfg) {
         const saved = isNew ? await AdminApi.post(cfg.path, body) : await AdminApi.put(`${cfg.path}/${row.id}`, body);
         toast("Guardado");
         await refresh();
-        if (isNew && cfg.extra && !cfg.extraOnCreate) openForm(rows.find((r) => r.id === saved.id) || saved);
+        if (isNew && cfg.extra && !cfg.extraOnCreate && !hasFile) openForm(rows.find((r) => r.id === saved.id) || saved);
         else dlg.close();
       } catch (err) {
         $("#ferr", dlg).textContent = err.message;
