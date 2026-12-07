@@ -17,8 +17,17 @@ final class UserRepository
 
     public function findByUsername(string $username): ?User
     {
-        $stmt = $this->pdo->prepare(self::SELECT . ' WHERE u.username = ?');
-        $stmt->execute([mb_strtolower($username)]);
+        try {
+            $stmt = $this->pdo->prepare(self::SELECT . ' WHERE u.username = ?');
+            $stmt->execute([mb_strtolower($username)]);
+        } catch (\PDOException $e) {
+            // 42S22 = la columna no existe: el código nuevo se subió sin correr la migración 010
+            if ($e->getCode() === '42S22') {
+                $m = 'El servidor aún no tiene la migración de usuarios. Corre: php database/migrate.php';
+                throw new \App\Exceptions\ValidationException(['username' => $m], $m);
+            }
+            throw $e;
+        }
         $row = $stmt->fetch();
         return $row ? User::fromRow($row) : null;
     }
