@@ -53,6 +53,21 @@ final class CategoryService
         $this->images->delete($category->imageUrl());
     }
 
+    /** @param mixed $ids categorías hermanas (mismo padre) en el nuevo orden */
+    public function reorder(mixed $ids): array
+    {
+        $ids = is_array($ids) ? array_values(array_unique(array_map('intval', $ids))) : [];
+        $parents = [];
+        foreach ($ids as $id) {
+            $parents[$this->findOrFail($id)->parentId() ?? 0] = true;
+        }
+        if (!$ids || count($parents) !== 1) {
+            throw ValidationException::single('ids', 'Solo se pueden ordenar categorías del mismo grupo.');
+        }
+        $this->categories->reorderGroup($ids);
+        return $this->listAll();
+    }
+
     public function uploadImage(int $id, ?array $file): array
     {
         $category = $this->findOrFail($id);

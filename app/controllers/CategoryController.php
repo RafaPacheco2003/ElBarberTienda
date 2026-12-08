@@ -34,6 +34,11 @@ final class CategoryController
         return Response::json($this->categories->update($request->intParam('id'), $request->all()));
     }
 
+    public function reorder(Request $request): Response
+    {
+        return Response::json($this->categories->reorder($request->input('ids')));
+    }
+
     public function uploadImage(Request $request): Response
     {
         return Response::json($this->categories->uploadImage($request->intParam('id'), $request->file('image')));

@@ -636,6 +636,8 @@ footer { margin-top: 0; background: var(--dark); color: #ccc; }
 .fbot { border-top: 1px solid #222; }
 .fbot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-block: 18px; font-size: 13px; color: #888; }
 .axka { height: 34px; width: auto; }
+.axka-l { display: inline-flex; opacity: 0.85; transition: opacity 0.2s; }
+.axka-l:hover { opacity: 1; }
 
 /* ==========================================================
    CARRITO (panel lateral)

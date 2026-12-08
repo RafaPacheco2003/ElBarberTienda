@@ -224,8 +224,27 @@ dialog.modal .df { border-radius: 0 0 14px 14px; }
 .bcard .bc-tx small { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #ddd; }
 .bcard .bc-tx b { display: block; font: 800 22px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; margin: 2px 0 6px; }
 .bcard .bc-tx .pills { display: flex; gap: 6px; }
-.bcard .grip { position: absolute; left: 8px; top: 8px; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: rgba(0, 0, 0, .55); color: #fff; cursor: grab; touch-action: none; }
-.bcard .grip svg { fill: currentColor; stroke: none; }
+/* Ordenar: asa para arrastrar + flechas (las flechas solo en pantallas táctiles) */
+.sort-ctl { position: absolute; left: 8px; top: 8px; z-index: 2; display: flex; gap: 4px; }
+.sort-ctl .grip, .sort-ctl .mv { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .6); color: #fff; cursor: pointer; }
+.sort-ctl .grip { cursor: grab; touch-action: none; }
+.sort-ctl .grip svg { fill: currentColor; stroke: none; }
+.sort-ctl .mv svg.flip { transform: scaleX(-1); }
+.sort-ctl .mv:hover, .sort-ctl .mv:focus-visible { background: var(--red); }
+.sort-ctl .mv { display: none; }
+@media (hover: none), (max-width: 900px) { .sort-ctl .mv { display: grid; } }
+.ccard[data-sort] .sort-ctl .grip { opacity: 0; transition: opacity .15s; }
+.ccard[data-sort]:hover .sort-ctl .grip, .ccard.dragging .sort-ctl .grip { opacity: 1; }
+@media (hover: none), (max-width: 900px) { .ccard[data-sort] .sort-ctl .grip { opacity: 1; } }
+.ccard[data-sort] { user-select: none; -webkit-user-drag: none; }
+.cgrid.sorting .ccard { cursor: grabbing; }
+.ccard.dragging { opacity: .85; transform: scale(.97); box-shadow: 0 0 0 3px var(--red), 0 16px 34px rgba(0, 0, 0, .2); z-index: 3; }
+.bcard.moved, .ccard.moved { box-shadow: 0 0 0 3px var(--red); }
+/* En una sola columna (celular) las flechas apuntan arriba / abajo */
+@media (max-width: 480px) {
+  .sort-ctl .mv svg { transform: rotate(90deg); }
+  .sort-ctl .mv svg.flip { transform: rotate(90deg) scaleX(-1); }
+}
 .bcard .bc-acts { position: absolute; right: 8px; top: 8px; z-index: 2; display: flex; gap: 6px; }
 .bcard .bc-acts .btn, .bcard .bc-img { width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 8px; background: rgba(255, 255, 255, .92); border: 0; color: var(--ink); }
 .bcard .bc-img { position: relative; aspect-ratio: auto; display: grid; place-items: center; }

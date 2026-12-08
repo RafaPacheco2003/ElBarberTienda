@@ -65,6 +65,26 @@ final class CategoryRepository extends Repository
         return $this->valueExists('slug', $slug, $exceptId);
     }
 
+    /**
+     * Ordena un grupo de categorías hermanas. Las demás no se mueven: el grupo ocupa los mismos
+     * lugares que ya tenía, en el orden nuevo, y luego se renumera toda la tabla (0, 1, 2…).
+     * @param int[] $ids
+     */
+    public function reorderGroup(array $ids): void
+    {
+        $all = array_map('intval', $this->pdo->query('SELECT id FROM categories ORDER BY sort_order, id')->fetchAll(PDO::FETCH_COLUMN));
+        $queue = array_values($ids);
+        foreach ($all as $position => $id) {
+            if (in_array($id, $ids, true)) {
+                $all[$position] = array_shift($queue);
+            }
+        }
+        $stmt = $this->pdo->prepare('UPDATE categories SET sort_order = ? WHERE id = ?');
+        foreach ($all as $order => $id) {
+            $stmt->execute([$order, $id]);
+        }
+    }
+
     public function updateImage(int $id, ?string $url): void
     {
         $this->pdo->prepare('UPDATE categories SET image_url = ? WHERE id = ?')->execute([$url, $id]);

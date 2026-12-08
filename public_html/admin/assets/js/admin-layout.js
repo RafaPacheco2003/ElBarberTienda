@@ -159,18 +159,35 @@ function dropZone(el, onFile) {
     if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]);
   };
 }
-// Arrastrar para ordenar. Cada elemento lleva data-sort="id" y un asa [data-grip].
-// Con mouse se arrastra desde cualquier parte del elemento (menos botones y campos);
-// en celular solo desde el asa, para que el resto deje mover la página.
-// Al soltar, si el orden cambió, llama a onEnd(ids) con los ids en el nuevo orden.
+// Ordenar: cada elemento lleva data-sort="id", un asa [data-grip] y flechas [data-move="-1|1"].
+// - Computadora: se arrastra desde cualquier parte del elemento (menos sus botones y campos).
+// - Celular: se arrastra desde el asa (el resto deja mover la página) o se usan las flechas.
+// Cuando el orden cambia llama a onEnd(ids) con los ids en el nuevo orden.
 function sortable(list, onEnd) {
   const ids = () => [...list.querySelectorAll(":scope > [data-sort]")].map((x) => +x.dataset.sort);
+  list.addEventListener("dragstart", (e) => e.target.closest?.("[data-sort]") && e.preventDefault()); // sin el arrastre nativo de enlaces
+  // Flechas: mover uno a la izquierda / derecha
+  list.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-move]");
+    const item = b?.closest("[data-sort]");
+    if (!item || item.parentElement !== list) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const back = +b.dataset.move < 0, sib = back ? item.previousElementSibling : item.nextElementSibling;
+    if (!sib?.matches("[data-sort]")) return;
+    back ? sib.before(item) : sib.after(item);
+    item.classList.add("moved");
+    setTimeout(() => item.classList.remove("moved"), 500);
+    b.focus();
+    onEnd(ids());
+  });
   list.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     const item = e.target.closest("[data-sort]");
     if (!item || item.parentElement !== list) return;
     const onGrip = !!e.target.closest("[data-grip]");
-    if (!onGrip && (e.pointerType !== "mouse" || e.target.closest("button, a, input, select, textarea, label, .drop"))) return;
+    const control = e.target.closest("button, a, input, select, textarea, label, .drop");
+    if (!onGrip && (e.pointerType !== "mouse" || (control && control !== item))) return;
     const start = { x: e.clientX, y: e.clientY }, before = ids().join();
     let dragging = false;
     const move = (ev) => {

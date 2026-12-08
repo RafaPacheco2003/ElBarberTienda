@@ -25,9 +25,15 @@ Pages.categories = async () => {
   const imgStyle = (c) => (c.displayImageUrl ? ` style="background-image:url('${esc(img(c.displayImageUrl))}')"` : "");
   const imgSource = (c) => (c.imageUrl ? "Imagen propia" : c.displayImageUrl ? "Foto del primer producto" : "Sin imagen");
 
+  // Asa para arrastrar + flechas (las flechas se ven en celular y tablet)
+  const sortCtl = () =>
+    `<span class="sort-ctl"><span class="grip" data-grip title="Arrastra para cambiar el orden">${icon("grip")}</span>` +
+    `<button type="button" class="mv" data-move="-1" title="Mover antes">${icon("back")}</button><button type="button" class="mv" data-move="1" title="Mover después">${icon("back", "flip")}</button></span>`;
+
   // ---------- Vista: todas las categorías ----------
-  const card = (c) => `<a class="card ccard${c.isActive ? "" : " off"}" href="${link("categorias", { id: c.id })}" data-open="${c.id}">
-      <div class="img${c.displayImageUrl ? "" : " none"}"${imgStyle(c)}>${c.displayImageUrl ? "" : icon("image")}${c.isActive ? "" : '<span class="pill off">Oculta</span>'}</div>
+  // sortable: en la lista principal se pueden arrastrar (el orden es el del menú de la tienda)
+  const card = (c, sortable = false) => `<a class="card ccard${c.isActive ? "" : " off"}" href="${link("categorias", { id: c.id })}" data-open="${c.id}"${sortable && canEdit ? ` data-sort="${c.id}" draggable="false"` : ""}>
+      <div class="img${c.displayImageUrl ? "" : " none"}"${imgStyle(c)}>${c.displayImageUrl ? "" : icon("image")}${c.isActive ? "" : '<span class="pill off">Oculta</span>'}${sortable && canEdit ? sortCtl() : ""}</div>
       <div class="bd"><div class="name"><b>${esc(c.name)}</b><span>${c.totalProducts} productos${children(c.id).length ? ` · ${children(c.id).length} subcategorías` : ""}</span></div>${icon("back", "flip")}</div>
     </a>`;
 
@@ -42,15 +48,16 @@ Pages.categories = async () => {
         <p class="mu" style="margin:-4px 0 12px">${canEdit ? "Arrastra los recuadros para cambiar el orden. Toca la cámara para cambiar la imagen." : "Recuadros que se ven en la portada, en este orden."}</p>
         <div class="bgrid" id="bgrid">${banners.map(bannerCard).join("") || `<div class="card empty"><b>Sin recuadros</b>Agrega el primero.</div>`}</div></div>
       <div class="group"><div class="gh"><h2>Todas las categorías</h2></div>
-      <div class="cgrid">${roots().map(card).join("")}</div></div>
+        ${canEdit ? `<p class="mu" style="margin:-4px 0 12px">Arrastra las tarjetas (o usa las flechas) para cambiar el orden del menú de la tienda.</p>` : ""}
+      <div class="cgrid" data-group>${roots().map((c) => card(c, true)).join("")}</div></div>
       ${groups
         .map(
           (g) => `<div class="group"><div class="gh"><h2>Dentro de ${esc(g.name)}</h2><span class="mu">${children(g.id).length} subcategorías</span></div>
-          <div class="cgrid">${children(g.id).map(card).join("")}</div></div>`,
+          <div class="cgrid" data-group>${children(g.id).map((c) => card(c, true)).join("")}</div></div>`,
         )
         .join("")}
       <dialog class="drawer" id="dlg"></dialog>`;
-    $$(".ccard svg.flip").forEach((s) => (s.style.transform = "scaleX(-1)"));
+    $$(".ccard .bd svg.flip").forEach((s) => (s.style.transform = "scaleX(-1)"));
     if ($("#new")) $("#new").onclick = () => openEditor(null);
     if ($("#newb")) $("#newb").onclick = () => openBanner(null);
     $("#main").onclick = (e) => {
@@ -73,6 +80,11 @@ Pages.categories = async () => {
           }, "Imagen actualizada").catch(() => {}),
         ),
       );
+      $$(".cgrid[data-group]").forEach((grid) =>
+        sortable(grid, (ids) =>
+          run(async () => (categories = await AdminApi.put("categories/order", { ids })), "Orden actualizado").catch(async () => (await load(), renderList())),
+        ),
+      );
       sortable($("#bgrid"), (ids) =>
         run(async () => (banners = await AdminApi.put("category-banners/order", { ids })), "Orden actualizado").catch(() => renderList()),
       );
@@ -82,7 +94,7 @@ Pages.categories = async () => {
   // ---------- "Compra por categoría" (recuadros de la portada) ----------
   const bannerCat = (b) => (b.categoryId == null ? "Todos los productos" : byId(b.categoryId)?.name || "Categoría borrada");
   const bannerCard = (b) => `<div class="card bcard${b.isWide ? " w" : ""}${b.isActive ? "" : " off"}" data-sort="${b.id}" style="background-image:url('${esc(img(b.imageUrl))}')">
-      ${canEdit ? `<span class="grip" data-grip title="Arrastra para cambiar el orden">${icon("grip")}</span>` : ""}
+      ${canEdit ? sortCtl() : ""}
       <div class="bc-tx"><small>${esc(bannerCat(b))}</small><b>${esc(b.title)}</b>
         <div class="pills">${b.isWide ? '<span class="pill">Ancho</span>' : ""}${b.isActive ? "" : '<span class="pill off">Oculto</span>'}</div></div>
       ${canEdit ? `<div class="bc-acts"><div class="drop bc-img" data-bimg="${b.id}" title="Cambiar imagen">${icon("camera")}</div>
@@ -183,13 +195,13 @@ Pages.categories = async () => {
           <a class="btn ghost" href="${link("productos", { cat: c.id })}">${icon("filter")} Abrir en Productos</a>
         </div>
       </div>
-      ${kids.length ? `<div class="group" style="margin:0 0 22px"><div class="gh"><h2>Subcategorías</h2></div><div class="cgrid">${kids.map(card).join("")}</div></div>` : ""}
+      ${kids.length ? `<div class="group" style="margin:0 0 22px"><div class="gh"><h2>Subcategorías</h2></div><div class="cgrid">${kids.map((k) => card(k)).join("")}</div></div>` : ""}
       <div class="card">
         <div class="filters"><div class="search">${icon("search")}<input type="search" id="q" placeholder="Buscar en ${esc(c.name)}…"></div></div>
         <table class="rtable"><thead><tr><th style="width:64px"></th><th>Producto</th>${kids.length ? '<th class="hide-sm">Subcategoría</th>' : ""}<th>Precio</th><th class="hide-sm">Estado</th><th></th></tr></thead><tbody id="rows"></tbody></table>
       </div>
       <dialog class="drawer" id="dlg"></dialog>`;
-    $$(".ccard svg.flip").forEach((s) => (s.style.transform = "scaleX(-1)"));
+    $$(".ccard .bd svg.flip").forEach((s) => (s.style.transform = "scaleX(-1)"));
     const paint = (term = "") => {
       const rows = list.filter((p) => p.name.toLowerCase().includes(term));
       $("#rows").innerHTML = rows.length

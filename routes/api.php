@@ -64,6 +64,7 @@ $router->delete('/api/product-types/{id}', [ProductTypeController::class, 'destr
 // ---------- Panel: categorías ----------
 $router->get('/api/admin/categories', [CategoryController::class, 'adminIndex'], ['auth']);
 $router->post('/api/categories', [CategoryController::class, 'store'], ['auth:categories.manage', 'csrf', 'throttle:write']);
+$router->put('/api/categories/order', [CategoryController::class, 'reorder'], ['auth:categories.manage', 'csrf', 'throttle:write']);
 $router->put('/api/categories/{id}', [CategoryController::class, 'update'], ['auth:categories.manage', 'csrf', 'throttle:write']);
 $router->delete('/api/categories/{id}', [CategoryController::class, 'destroy'], ['auth:categories.manage', 'csrf', 'throttle:write']);
 $router->post('/api/categories/{id}/image', [CategoryController::class, 'uploadImage'], ['auth:categories.manage', 'csrf', 'throttle:upload']);

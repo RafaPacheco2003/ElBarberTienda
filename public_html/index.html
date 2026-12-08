@@ -8,6 +8,8 @@
 <title>Distribuidora El Barber | Insumos y Productos para Barbería en Mérida</title>
 <meta name="description" content="Distribuidora El Barber: insumos para barbería en Mérida, Yucatán. Máquinas, tijeras, capas, texturizantes y colonias de marcas profesionales. Pide por WhatsApp.">
 <meta name="robots" content="index, follow, max-image-preview:large">
+<!-- Quién hizo el sitio (Axka Digital Growth). Va como autor/creador, NO en el título: el nombre del sitio sigue siendo "Distribuidora El Barber" -->
+<meta name="author" content="Axka Digital Growth">
 <link rel="canonical" href="https://elbarber.axkadg.com/">
 <!-- SEO: vista previa al compartir en WhatsApp, Facebook y otras redes -->
 <meta property="og:type" content="website">
@@ -45,7 +47,16 @@
       "alternateName": ["El Barber Distribuidora", "El Barber Mérida"],
       "url": "https://elbarber.axkadg.com/",
       "inLanguage": "es-MX",
-      "publisher": { "@id": "https://elbarber.axkadg.com/#store" }
+      "publisher": { "@id": "https://elbarber.axkadg.com/#store" },
+      "creator": { "@id": "https://axkadg.com/#organization" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://axkadg.com/#organization",
+      "name": "Axka Digital Growth",
+      "alternateName": ["Axka DG", "AXKA", "Axka Digital"],
+      "url": "https://axkadg.com/",
+      "description": "Agencia de páginas web, software a medida e IA en Mérida, Yucatán."
     },
     {
       "@type": "Store",
@@ -76,7 +87,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <!-- Estilos -->
-<link rel="stylesheet" href="assets/css/styles.css?v=18">
+<link rel="stylesheet" href="assets/css/styles.css?v=19">
 <!-- Colores del tema activo (se guardan al visitar la tienda) para pintarlos antes de que cargue la página -->
 <script>try{var t=JSON.parse(localStorage.getItem("elbarber-theme")||"null");if(t)for(var k in t)document.documentElement.style.setProperty(k,t[k]);}catch(e){}</script>
 </head>
@@ -178,14 +189,14 @@
 <!-- Botón flotante: subir -->
 <button id="up" aria-label="Subir">↑</button>
 
-<!-- ===== PIE DE PÁGINA (incluye Powered by AXKA) ===== -->
+<!-- ===== PIE DE PÁGINA (incluye Powered by Axka Digital Growth, con enlace a axkadg.com) ===== -->
 <footer>
 <div class="wrap fg">
   <div><div class="fbr"><img class="site-logo" src="assets/images/logo/logo.png" alt=""><b>EL BARBER</b></div><p>Distribuidora de insumos y productos para barbería en Mérida, Yucatán. Máquinas, colonias, texturizantes, capas, tijeras y más, desde 2021.</p><a class="btn wh" id="fwa">Escríbenos por WhatsApp</a></div>
   <div><h3>Navegación</h3><a href="#inicio">Inicio</a><a href="#tienda" data-c="Todos">Tienda</a><a href="#ubicacion">Ubicación</a><a href="#clientes">Clientes</a><a href="#eventos">Eventos</a></div>
   <div><h3>Secciones</h3><div id="fsec"></div></div>
 </div>
-<div class="fbot"><div class="wrap"><span>© 2026 Distribuidora El Barber. Todos los derechos reservados.</span><img class="axka" src="assets/images/partners/axka-powered-by.png" alt="Powered by AXKA Digital Service"></div></div>
+<div class="fbot"><div class="wrap"><span>© 2026 Distribuidora El Barber. Todos los derechos reservados.</span><a class="axka-l" href="https://axkadg.com/" target="_blank" rel="noopener" title="Sitio web hecho por Axka Digital Growth (Axka DG)"><img class="axka" src="assets/images/partners/axka-powered-by.png" alt="Powered by Axka Digital Growth (Axka DG)"></a></div></div>
 </footer>
 
 <!-- Ficha de producto (ventana emergente) -->
