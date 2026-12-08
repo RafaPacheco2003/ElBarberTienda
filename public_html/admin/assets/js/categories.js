@@ -184,7 +184,7 @@ Pages.categories = async () => {
 
   // ---------- Vista: una categoría con sus productos ----------
   function renderDetail(c) {
-    setParams({ id: c.id });
+    params().id == c.id ? setParams({ id: c.id }) : pushParams({ id: c.id });
     const list = productsOf(c);
     const parent = c.parentId ? byId(c.parentId) : null;
     const kids = children(c.id);
@@ -224,7 +224,7 @@ Pages.categories = async () => {
     };
     paint();
     $("#q").oninput = (e) => paint(e.target.value.trim().toLowerCase());
-    $("#back").onclick = (e) => (e.preventDefault(), renderList());
+    $("#back").onclick = (e) => (e.preventDefault(), backOr(renderList));
     if ($("#edit")) $("#edit").onclick = () => openEditor(c);
     $("#main").onclick = (e) => {
       const a = e.target.closest("[data-open]");

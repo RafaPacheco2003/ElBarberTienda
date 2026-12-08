@@ -101,10 +101,58 @@ function confirmBox(title, text, okLabel = "Eliminar") {
 const money = (n) => (n == null ? "" : "$" + Number(n).toLocaleString("es-MX"));
 // Filtros y selección guardados en la dirección (#/productos?cat=3&photo=none)
 const params = () => Object.fromEntries(new URLSearchParams(location.hash.split("?")[1] || ""));
-const setParams = (obj) => {
+const paramsUrl = (obj) => {
   const q = new URLSearchParams(Object.entries(obj).filter(([, v]) => v !== "" && v != null && v !== false)).toString();
-  history.replaceState(null, "", `#/${currentRoute()}${q ? "?" + q : ""}`);
+  return `#/${currentRoute()}${q ? "?" + q : ""}`;
 };
+// setParams: cambia la dirección SIN crear un paso en el historial (filtros, búsqueda…)
+const setParams = (obj) => history.replaceState(history.state, "", paramsUrl(obj));
+// pushParams: crea un paso en el historial (entrar a un detalle). Así "atrás" regresa
+// a la lista de la misma sección en lugar de saltar a otra sección.
+const pushParams = (obj) => {
+  const url = paramsUrl(obj);
+  if (url !== location.hash) history.pushState({ sub: true }, "", url);
+};
+// Regresar a la lista: si se llegó con pushParams, usa "atrás" del historial (no deja pasos de más)
+const backOr = (fallback) => (history.state?.sub ? history.back() : fallback());
+
+// Botón "atrás" del celular o del navegador con una ventana abierta (editor, confirmación…):
+// cierra la ventana y te deja en la misma sección, en lugar de mandarte a la sección anterior.
+(() => {
+  const open = []; // ventanas abiertas, cada una con su paso en el historial
+  let skip = 0; // pasos que quitamos nosotros al cerrar una ventana con su botón
+  const showModal = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () {
+    showModal.call(this);
+    if (open.includes(this)) return;
+    // Si una ventana se quitó al redibujar la página, la nueva usa su mismo paso del historial
+    const stale = open.findIndex((d) => !d.isConnected || !d.open);
+    if (stale >= 0) open.splice(stale, 1, this);
+    else {
+      history.pushState({ ...(history.state || {}), dlg: true }, "", location.href);
+      open.push(this);
+    }
+    this.addEventListener(
+      "close",
+      () => {
+        const i = open.indexOf(this);
+        if (i < 0) return; // la cerró el botón "atrás": su paso ya no está
+        open.splice(i, 1);
+        skip++;
+        history.back(); // quita el paso que agregamos al abrirla
+      },
+      { once: true },
+    );
+  };
+  addEventListener("popstate", (e) => {
+    if (skip) return void skip--;
+    const d = open.pop();
+    if (d) {
+      e.stopImmediatePropagation();
+      d.close();
+    }
+  });
+})();
 function timeAgo(dateText) {
   const s = (Date.now() - new Date(dateText.replace(" ", "T") + "Z").getTime()) / 1000;
   if (s < 60) return "hace un momento";
