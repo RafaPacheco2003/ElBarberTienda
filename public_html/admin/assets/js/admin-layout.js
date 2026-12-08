@@ -42,6 +42,7 @@ const ICONS = {
   pin: '<path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   chev: '<path d="m6 9 6 6 6-6"/>',
+  grip: '<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',
 };
 const icon = (name, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 
@@ -157,6 +158,53 @@ function dropZone(el, onFile) {
     el.classList.remove("over");
     if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]);
   };
+}
+// Arrastrar para ordenar. Cada elemento lleva data-sort="id" y un asa [data-grip].
+// Con mouse se arrastra desde cualquier parte del elemento (menos botones y campos);
+// en celular solo desde el asa, para que el resto deje mover la página.
+// Al soltar, si el orden cambió, llama a onEnd(ids) con los ids en el nuevo orden.
+function sortable(list, onEnd) {
+  const ids = () => [...list.querySelectorAll(":scope > [data-sort]")].map((x) => +x.dataset.sort);
+  list.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    const item = e.target.closest("[data-sort]");
+    if (!item || item.parentElement !== list) return;
+    const onGrip = !!e.target.closest("[data-grip]");
+    if (!onGrip && (e.pointerType !== "mouse" || e.target.closest("button, a, input, select, textarea, label, .drop"))) return;
+    const start = { x: e.clientX, y: e.clientY }, before = ids().join();
+    let dragging = false;
+    const move = (ev) => {
+      if (!dragging) {
+        if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 5) return;
+        dragging = true;
+        item.classList.add("dragging");
+        list.classList.add("sorting");
+      }
+      ev.preventDefault();
+      const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-sort]");
+      if (!over || over === item || over.parentElement !== list) return;
+      const kids = [...list.children];
+      kids.indexOf(over) > kids.indexOf(item) ? over.after(item) : over.before(item);
+    };
+    const stop = () => {
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", stop);
+      removeEventListener("pointercancel", stop);
+      item.classList.remove("dragging");
+      list.classList.remove("sorting");
+      if (dragging) {
+        // evita que el clic de soltar abra el elemento
+        const eat = (c) => (c.stopPropagation(), c.preventDefault());
+        item.addEventListener("click", eat, { capture: true, once: true });
+        setTimeout(() => item.removeEventListener("click", eat, { capture: true }), 0);
+        if (ids().join() !== before) onEnd(ids());
+      }
+    };
+    if (onGrip) e.preventDefault();
+    addEventListener("pointermove", move, { passive: false });
+    addEventListener("pointerup", stop);
+    addEventListener("pointercancel", stop);
+  });
 }
 const fileForm = (file, extra = {}) => {
   const fd = new FormData();

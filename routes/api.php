@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\BrandController;
+use App\Controllers\CategoryBannerController;
 use App\Controllers\CategoryController;
 use App\Controllers\ClientController;
 use App\Controllers\HeroController;
@@ -30,7 +31,7 @@ $router->get('/api/products', [ProductController::class, 'index']);
 $router->get('/api/products/{id}', [ProductController::class, 'show']);
 $router->get('/api/product-types', [ProductController::class, 'types']);
 $router->get('/api/categories', [CategoryController::class, 'index']);
-$router->get('/api/category-banners', [CategoryController::class, 'banners']);
+$router->get('/api/category-banners', [CategoryBannerController::class, 'index']);
 $router->get('/api/brands', [BrandController::class, 'index']);
 $router->get('/api/hero-slides', [HeroController::class, 'index']);
 $router->get('/api/clients', [ClientController::class, 'index']);
@@ -67,6 +68,14 @@ $router->put('/api/categories/{id}', [CategoryController::class, 'update'], ['au
 $router->delete('/api/categories/{id}', [CategoryController::class, 'destroy'], ['auth:categories.manage', 'csrf', 'throttle:write']);
 $router->post('/api/categories/{id}/image', [CategoryController::class, 'uploadImage'], ['auth:categories.manage', 'csrf', 'throttle:upload']);
 $router->delete('/api/categories/{id}/image', [CategoryController::class, 'removeImage'], ['auth:categories.manage', 'csrf', 'throttle:write']);
+
+// ---------- Panel: "Compra por categoría" (recuadros de la portada) ----------
+$router->get('/api/admin/category-banners', [CategoryBannerController::class, 'adminIndex'], ['auth']);
+$router->post('/api/category-banners', [CategoryBannerController::class, 'store'], ['auth:categories.manage', 'csrf', 'throttle:upload']);
+$router->put('/api/category-banners/order', [CategoryBannerController::class, 'reorder'], ['auth:categories.manage', 'csrf', 'throttle:write']);
+$router->put('/api/category-banners/{id}', [CategoryBannerController::class, 'update'], ['auth:categories.manage', 'csrf', 'throttle:write']);
+$router->post('/api/category-banners/{id}/image', [CategoryBannerController::class, 'uploadImage'], ['auth:categories.manage', 'csrf', 'throttle:upload']);
+$router->delete('/api/category-banners/{id}', [CategoryBannerController::class, 'destroy'], ['auth:categories.manage', 'csrf', 'throttle:write']);
 
 // ---------- Panel: marcas ----------
 $router->get('/api/admin/brands', [BrandController::class, 'adminIndex'], ['auth']);

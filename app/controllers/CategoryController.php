@@ -24,11 +24,6 @@ final class CategoryController
         return Response::json($this->categories->listAll());
     }
 
-    public function banners(Request $request): Response
-    {
-        return Response::json($this->categories->banners());
-    }
-
     public function store(Request $request): Response
     {
         return Response::created($this->categories->create($request->all()));

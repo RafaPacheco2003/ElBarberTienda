@@ -1,0 +1,7 @@
+# Distribuidora El Barber
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://elbarber.axkadg.com/sitemap.xml

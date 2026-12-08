@@ -8,7 +8,6 @@ use App\Core\Str;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Models\Category;
-use App\Models\CategoryBanner;
 use App\Repositories\CategoryRepository;
 use App\Validators\CategoryValidator;
 
@@ -29,11 +28,6 @@ final class CategoryService
     public function listAll(): array
     {
         return array_map(static fn (Category $c) => $c->toArray(), $this->categories->all(false));
-    }
-
-    public function banners(): array
-    {
-        return array_map(static fn (CategoryBanner $b) => $b->toArray(), $this->categories->banners(true));
     }
 
     public function create(array $input): array

@@ -212,6 +212,31 @@ dialog.modal .df { border-radius: 0 0 14px 14px; }
 .group { margin-top: 26px; }
 .group > .gh { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .group > .gh h2 { font-size: 18px; }
+.group > .gh .btn { margin-left: auto; }
+/* "Compra por categoría": mismo acomodo que en la tienda (4 columnas, los anchos ocupan 2) */
+.bgrid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 170px; gap: 12px; }
+.bgrid > .empty { grid-column: 1 / -1; }
+.bcard { position: relative; overflow: hidden; background: #1a1a1a center / cover no-repeat; color: #fff; border: 0; user-select: none; transition: box-shadow .15s, opacity .15s, transform .15s; }
+.bcard.w { grid-column: span 2; }
+.bcard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, .85) 8%, rgba(0, 0, 0, .05) 70%); pointer-events: none; }
+.bcard.off { opacity: .55; }
+.bcard .bc-tx { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1; pointer-events: none; }
+.bcard .bc-tx small { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #ddd; }
+.bcard .bc-tx b { display: block; font: 800 22px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; margin: 2px 0 6px; }
+.bcard .bc-tx .pills { display: flex; gap: 6px; }
+.bcard .grip { position: absolute; left: 8px; top: 8px; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: rgba(0, 0, 0, .55); color: #fff; cursor: grab; touch-action: none; }
+.bcard .grip svg { fill: currentColor; stroke: none; }
+.bcard .bc-acts { position: absolute; right: 8px; top: 8px; z-index: 2; display: flex; gap: 6px; }
+.bcard .bc-acts .btn, .bcard .bc-img { width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 8px; background: rgba(255, 255, 255, .92); border: 0; color: var(--ink); }
+.bcard .bc-img { position: relative; aspect-ratio: auto; display: grid; place-items: center; }
+.bcard .bc-img:hover, .bcard .bc-img.over { background: var(--red); color: #fff; }
+@media (hover: hover) { .bcard:not(.dragging) { cursor: grab; } }
+.bgrid.sorting .bcard { cursor: grabbing; }
+.bcard.dragging { opacity: .85; transform: scale(.97); box-shadow: 0 0 0 3px var(--red), 0 16px 34px rgba(0, 0, 0, .25); z-index: 3; }
+.bpv { height: 180px; border-radius: 10px; background: #1a1a1a center / cover no-repeat; display: grid; place-items: center; color: #777; max-width: 220px; transition: max-width .2s; }
+.bpv.w { max-width: 100%; }
+@media (max-width: 900px) { .bgrid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 150px; } }
+@media (max-width: 480px) { .bgrid { grid-template-columns: 1fr; } .bcard.w { grid-column: auto; } }
 .chead { display: grid; grid-template-columns: 200px 1fr auto; gap: 22px; align-items: center; padding: 18px; margin-bottom: 18px; }
 .chead .img { aspect-ratio: 16 / 10; border-radius: 10px; background: #f0f0f2 center / cover no-repeat; display: grid; place-items: center; color: #b4b4ba; }
 .chead .stats { display: flex; gap: 22px; margin-top: 10px; color: var(--mu); font-size: 14px; }

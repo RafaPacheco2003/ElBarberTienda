@@ -1,16 +1,18 @@
 // ============================================================
-// Panel · Categorías: tarjetas con imagen, detalle con los productos
-// de cada categoría y editor (imagen propia o foto del primer producto).
+// Panel · Categorías: recuadros de "Compra por categoría" de la portada
+// (imagen, título y orden arrastrando), tarjetas con imagen, detalle con los
+// productos de cada categoría y editor (imagen propia o foto del primer producto).
 // ============================================================
 Pages.categories = async () => {
   const user = await requireUser();
   const canEdit = user.can("categories.manage");
-  let categories = [], products = [];
+  let categories = [], products = [], banners = [];
 
   const load = async () => {
-    [categories, products] = await Promise.all([
+    [categories, products, banners] = await Promise.all([
       AdminApi.get("admin/categories"),
       user.can("products.view") ? AdminApi.get("admin/products") : Promise.resolve([]),
+      AdminApi.get("admin/category-banners"),
     ]);
   };
   const byId = (id) => categories.find((c) => c.id == id);
@@ -35,7 +37,12 @@ Pages.categories = async () => {
     $("#main").innerHTML = `
       <div class="sticky"><div class="ph"><div class="tt"><h1>Categorías</h1><p>${categories.length} categorías · toca una para ver sus productos.</p></div>
         ${canEdit ? `<button class="btn red" id="new">${icon("plus")} Agregar categoría</button>` : ""}</div></div>
-      <div class="cgrid">${roots().map(card).join("")}</div>
+      <div class="group" style="margin-top:0"><div class="gh"><h2>Compra por categoría <span class="mu">· portada de la tienda</span></h2>
+          ${canEdit ? `<button class="btn ln sm" id="newb">${icon("plus")} Agregar recuadro</button>` : ""}</div>
+        <p class="mu" style="margin:-4px 0 12px">${canEdit ? "Arrastra los recuadros para cambiar el orden. Toca la cámara para cambiar la imagen." : "Recuadros que se ven en la portada, en este orden."}</p>
+        <div class="bgrid" id="bgrid">${banners.map(bannerCard).join("") || `<div class="card empty"><b>Sin recuadros</b>Agrega el primero.</div>`}</div></div>
+      <div class="group"><div class="gh"><h2>Todas las categorías</h2></div>
+      <div class="cgrid">${roots().map(card).join("")}</div></div>
       ${groups
         .map(
           (g) => `<div class="group"><div class="gh"><h2>Dentro de ${esc(g.name)}</h2><span class="mu">${children(g.id).length} subcategorías</span></div>
@@ -45,13 +52,116 @@ Pages.categories = async () => {
       <dialog class="drawer" id="dlg"></dialog>`;
     $$(".ccard svg.flip").forEach((s) => (s.style.transform = "scaleX(-1)"));
     if ($("#new")) $("#new").onclick = () => openEditor(null);
+    if ($("#newb")) $("#newb").onclick = () => openBanner(null);
     $("#main").onclick = (e) => {
       const a = e.target.closest("[data-open]");
       if (a) {
         e.preventDefault();
         renderDetail(byId(a.dataset.open));
       }
+      const b = e.target.closest("[data-bedit]");
+      if (b) openBanner(banners.find((x) => x.id == b.dataset.bedit));
     };
+    if (canEdit) {
+      // Cambiar la imagen directo desde la tarjeta
+      $$("[data-bimg]").forEach((el) =>
+        dropZone(el, (file) =>
+          run(async () => {
+            const saved = await AdminApi.post(`category-banners/${el.dataset.bimg}/image`, fileForm(file));
+            banners = banners.map((x) => (x.id === saved.id ? saved : x));
+            renderList();
+          }, "Imagen actualizada").catch(() => {}),
+        ),
+      );
+      sortable($("#bgrid"), (ids) =>
+        run(async () => (banners = await AdminApi.put("category-banners/order", { ids })), "Orden actualizado").catch(() => renderList()),
+      );
+    }
+  }
+
+  // ---------- "Compra por categoría" (recuadros de la portada) ----------
+  const bannerCat = (b) => (b.categoryId == null ? "Todos los productos" : byId(b.categoryId)?.name || "Categoría borrada");
+  const bannerCard = (b) => `<div class="card bcard${b.isWide ? " w" : ""}${b.isActive ? "" : " off"}" data-sort="${b.id}" style="background-image:url('${esc(img(b.imageUrl))}')">
+      ${canEdit ? `<span class="grip" data-grip title="Arrastra para cambiar el orden">${icon("grip")}</span>` : ""}
+      <div class="bc-tx"><small>${esc(bannerCat(b))}</small><b>${esc(b.title)}</b>
+        <div class="pills">${b.isWide ? '<span class="pill">Ancho</span>' : ""}${b.isActive ? "" : '<span class="pill off">Oculto</span>'}</div></div>
+      ${canEdit ? `<div class="bc-acts"><div class="drop bc-img" data-bimg="${b.id}" title="Cambiar imagen">${icon("camera")}</div>
+        <button type="button" class="btn ghost ic" data-bedit="${b.id}" title="Editar">${icon("edit")}</button></div>` : ""}
+    </div>`;
+
+  function openBanner(b) {
+    const dlg = $("#dlg");
+    const v = b || { title: "", categoryId: null, isWide: false, isActive: true };
+    let file = null; // imagen elegida para un recuadro nuevo
+    const opts = categories
+      .map((c) => `<option value="${c.id}"${v.categoryId === c.id ? " selected" : ""}>${c.parentId ? "— " : ""}${esc(c.name)}</option>`)
+      .join("");
+    dlg.innerHTML = `<form style="display:contents" novalidate>
+      <div class="dh"><h2>${b ? "Editar recuadro" : "Nuevo recuadro"}</h2><button type="button" class="btn ghost ic" data-close>${icon("x")}</button></div>
+      <div class="db">
+        <div class="sec"><h3>${icon("image")} Imagen de portada</h3>
+          <div class="bpv${v.isWide ? " w" : ""}" id="bpv"${b ? ` style="background-image:url('${esc(img(b.imageUrl))}')"` : ""}>${b ? "" : icon("image")}</div>
+          <div class="drop wide" id="bdrop" style="margin-top:10px">${icon("camera")}<span>${b ? "Cambiar imagen" : "Elegir imagen"}</span><small>JPG, PNG o WEBP · horizontal se ve mejor</small></div>
+          <span class="ferr" data-err="image"></span>
+        </div>
+        <div class="sec"><h3>${icon("folder")} Datos</h3>
+          <label class="f">Categoría<select name="categoryId"><option value="">Todos los productos</option>${opts}</select><span class="hint">Al tocar el recuadro se abre la tienda en esta categoría.</span><span class="ferr" data-err="categoryId"></span></label>
+          <label class="f">Título<input name="title" value="${esc(v.title)}" maxlength="100" required><span class="ferr" data-err="title"></span></label>
+          <label class="sw"><input type="checkbox" name="isWide"${v.isWide ? " checked" : ""}> Recuadro ancho (ocupa dos lugares)</label>
+          <label class="sw"><input type="checkbox" name="isActive"${v.isActive ? " checked" : ""}> Visible en la tienda</label>
+        </div>
+      </div>
+      <div class="df"><p class="err" id="ferr"></p>
+        ${b ? `<button type="button" class="btn danger" id="del" title="Eliminar">${icon("trash")}</button>` : ""}
+        <button type="button" class="btn ln" data-close>Cancelar</button><button class="btn red">${b ? "Guardar cambios" : "Crear recuadro"}</button></div>
+    </form>`;
+    const form = $("form", dlg), el = form.elements, pv = $("#bpv", dlg);
+    const showPreview = (url) => ((pv.style.backgroundImage = `url('${url}')`), (pv.innerHTML = ""));
+    el.isWide.onchange = () => pv.classList.toggle("w", el.isWide.checked);
+    // Si el título está vacío, se llena con el nombre de la categoría
+    el.categoryId.onchange = () => {
+      if (!el.title.value.trim()) el.title.value = el.categoryId.value ? byId(el.categoryId.value)?.name || "" : "Todos los productos";
+    };
+    dropZone($("#bdrop", dlg), (f) => {
+      if (!b) return (file = f), showPreview(URL.createObjectURL(f));
+      run(async () => {
+        const saved = await AdminApi.post(`category-banners/${b.id}/image`, fileForm(f));
+        Object.assign(b, saved);
+        showPreview(img(saved.imageUrl));
+      }, "Imagen actualizada").catch(() => {});
+    });
+    $$("[data-close]", dlg).forEach((x) => (x.onclick = () => dlg.close()));
+    if ($("#del", dlg))
+      $("#del", dlg).onclick = async () => {
+        if (!(await confirmBox(`¿Eliminar “${b.title}”?`, "El recuadro desaparece de la portada. La categoría y sus productos no se borran."))) return;
+        if (await run(() => AdminApi.del(`category-banners/${b.id}`), "Recuadro eliminado").then(() => true, () => false)) dlg.close();
+      };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      $$("[data-err]", dlg).forEach((x) => (x.textContent = ""));
+      $("#ferr", dlg).textContent = "";
+      const body = { title: el.title.value, categoryId: numOrNull(el.categoryId.value), isWide: el.isWide.checked, isActive: el.isActive.checked };
+      try {
+        if (b) await AdminApi.put(`category-banners/${b.id}`, body);
+        else {
+          if (!file) throw Object.assign(new Error("Elige la imagen del recuadro."), { errors: { image: "Es obligatoria." } });
+          await AdminApi.post("category-banners", fileForm(file, { ...body, categoryId: body.categoryId ?? "", isWide: body.isWide ? 1 : 0, isActive: body.isActive ? 1 : 0 }));
+        }
+        toast(b ? "Cambios guardados" : "Recuadro creado");
+        dlg.close();
+      } catch (err) {
+        $("#ferr", dlg).textContent = err.message;
+        Object.entries(err.errors || {}).forEach(([k, m]) => {
+          const x = dlg.querySelector(`[data-err="${k}"]`);
+          if (x) x.textContent = m;
+        });
+      }
+    };
+    dlg.onclose = async () => {
+      await load();
+      renderList();
+    };
+    dlg.showModal();
   }
 
   // ---------- Vista: una categoría con sus productos ----------

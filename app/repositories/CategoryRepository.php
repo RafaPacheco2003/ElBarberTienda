@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Models\Category;
-use App\Models\CategoryBanner;
 use App\Core\Repository;
 use PDO;
 
@@ -69,15 +68,5 @@ final class CategoryRepository extends Repository
     public function updateImage(int $id, ?string $url): void
     {
         $this->pdo->prepare('UPDATE categories SET image_url = ? WHERE id = ?')->execute([$url, $id]);
-    }
-
-    /** @return CategoryBanner[] banners de "Compra por categoría" */
-    public function banners(bool $onlyActive): array
-    {
-        $where = $onlyActive ? ' WHERE is_active = 1' : '';
-        return array_map(
-            [CategoryBanner::class, 'fromRow'],
-            $this->pdo->query('SELECT * FROM category_banners' . $where . ' ORDER BY sort_order, id')->fetchAll()
-        );
     }
 }

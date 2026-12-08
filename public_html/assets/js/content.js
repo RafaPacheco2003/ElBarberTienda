@@ -30,11 +30,14 @@ function renderLocations() {
   const route = (l) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([l.name, l.address].filter(Boolean).join(", "))}`;
   const map = (l) =>
     `<iframe src="${esc(l.mapEmbedUrl)}" title="Mapa: ${esc(l.name)}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  const pin = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
   const card = (l, k) =>
-    `<button class="loc-it${k ? "" : " on"}" data-loc="${k}"><b>${esc(l.name)}</b>${l.address ? `<span>${esc(l.address)}</span>` : ""}</button>`;
+    `<button class="loc-it${k ? "" : " on"}" data-loc="${k}">${pin}<span><b>${esc(l.name)}</b>${l.address ? `<span>${esc(l.address)}</span>` : ""}</span></button>`;
+  const one = (l) => `<div class="loc-one">${pin}<span><b>${esc(l.name)}</b>${l.address ? `<span>${esc(l.address)}</span>` : ""}</span></div>`;
   $("#loc").innerHTML =
-    `<div class="loc-side">${LOCATIONS.length > 1 ? `<div class="loc-list">${LOCATIONS.map(card).join("")}</div>` : `<div class="loc-one"><b>${esc(LOCATIONS[0].name)}</b>${LOCATIONS[0].address ? `<span>${esc(LOCATIONS[0].address)}</span>` : ""}</div>`}
-      <div class="loc-acts"><a class="btn" id="locgo" href="${route(LOCATIONS[0])}" target="_blank" rel="noopener">Cómo llegar</a><a class="btn ln" id="locwa" target="_blank" rel="noopener">Escríbenos</a></div></div>` +
+    `<div class="loc-side"><div class="loc-hd"><small>${LOCATIONS.length > 1 ? "Nuestras sucursales" : "Nuestra tienda"}</small><b>Ven por tus insumos</b><p>Conoce los productos en persona y te asesoramos sin compromiso.</p></div>
+      ${LOCATIONS.length > 1 ? `<div class="loc-list">${LOCATIONS.map(card).join("")}</div>` : one(LOCATIONS[0])}
+      <div class="loc-acts"><a class="btn" id="locgo" href="${route(LOCATIONS[0])}" target="_blank" rel="noopener">Cómo llegar <i aria-hidden="true">→</i></a><a class="btn ln" id="locwa" target="_blank" rel="noopener">Escríbenos</a></div></div>` +
     `<div class="loc-map" id="locmap">${map(LOCATIONS[0])}</div>`;
   $("#locwa").href = wa(WA_MESSAGE);
   $("#loc").onclick = (e) => {
