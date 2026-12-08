@@ -45,7 +45,7 @@ Pages.categories = async () => {
         ${canEdit ? `<button class="btn red" id="new">${icon("plus")} Agregar categoría</button>` : ""}</div></div>
       <div class="group" style="margin-top:0"><div class="gh"><h2>Compra por categoría <span class="mu">· portada de la tienda</span></h2>
           ${canEdit ? `<button class="btn ln sm" id="newb">${icon("plus")} Agregar recuadro</button>` : ""}</div>
-        <p class="mu" style="margin:-4px 0 12px">${canEdit ? "Arrastra los recuadros para cambiar el orden. Toca la cámara para cambiar la imagen." : "Recuadros que se ven en la portada, en este orden."}</p>
+        <p class="mu" style="margin:-4px 0 12px">${canEdit ? "Toca un recuadro para ver sus productos. Arrástralo (o usa las flechas) para cambiar el orden y toca la cámara para cambiar la imagen." : "Recuadros que se ven en la portada, en este orden. Toca uno para ver sus productos."}</p>
         <div class="bgrid" id="bgrid">${banners.map(bannerCard).join("") || `<div class="card empty"><b>Sin recuadros</b>Agrega el primero.</div>`}</div></div>
       <div class="group"><div class="gh"><h2>Todas las categorías</h2></div>
         ${canEdit ? `<p class="mu" style="margin:-4px 0 12px">Arrastra las tarjetas (o usa las flechas) para cambiar el orden del menú de la tienda.</p>` : ""}
@@ -67,7 +67,13 @@ Pages.categories = async () => {
         renderDetail(byId(a.dataset.open));
       }
       const b = e.target.closest("[data-bedit]");
-      if (b) openBanner(banners.find((x) => x.id == b.dataset.bedit));
+      if (b) return openBanner(banners.find((x) => x.id == b.dataset.bedit));
+      // Un clic en el recuadro abre los productos de su categoría (igual que las tarjetas de abajo)
+      const bc = e.target.closest(".bcard");
+      if (bc && !e.target.closest("button, .drop, [data-grip]")) {
+        const cat = byId(banners.find((x) => x.id == bc.dataset.id)?.categoryId);
+        cat ? renderDetail(cat) : (location.hash = link("productos"));
+      }
     };
     if (canEdit) {
       // Cambiar la imagen directo desde la tarjeta
@@ -93,7 +99,7 @@ Pages.categories = async () => {
 
   // ---------- "Compra por categoría" (recuadros de la portada) ----------
   const bannerCat = (b) => (b.categoryId == null ? "Todos los productos" : byId(b.categoryId)?.name || "Categoría borrada");
-  const bannerCard = (b) => `<div class="card bcard${b.isWide ? " w" : ""}${b.isActive ? "" : " off"}" data-sort="${b.id}" style="background-image:url('${esc(img(b.imageUrl))}')">
+  const bannerCard = (b) => `<div class="card bcard${b.isWide ? " w" : ""}${b.isActive ? "" : " off"}" data-id="${b.id}"${canEdit ? ` data-sort="${b.id}"` : ""} title="Ver productos de ${esc(bannerCat(b))}" style="background-image:url('${esc(img(b.imageUrl))}')">
       ${canEdit ? sortCtl() : ""}
       <div class="bc-tx"><small>${esc(bannerCat(b))}</small><b>${esc(b.title)}</b>
         <div class="pills">${b.isWide ? '<span class="pill">Ancho</span>' : ""}${b.isActive ? "" : '<span class="pill off">Oculto</span>'}</div></div>

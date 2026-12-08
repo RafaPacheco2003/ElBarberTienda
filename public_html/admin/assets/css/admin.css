@@ -249,7 +249,8 @@ dialog.modal .df { border-radius: 0 0 14px 14px; }
 .bcard .bc-acts .btn, .bcard .bc-img { width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 8px; background: rgba(255, 255, 255, .92); border: 0; color: var(--ink); }
 .bcard .bc-img { position: relative; aspect-ratio: auto; display: grid; place-items: center; }
 .bcard .bc-img:hover, .bcard .bc-img.over { background: var(--red); color: #fff; }
-@media (hover: hover) { .bcard:not(.dragging) { cursor: grab; } }
+.bcard { cursor: pointer; }
+.bcard:hover { box-shadow: 0 10px 26px rgba(16, 16, 20, .18); }
 .bgrid.sorting .bcard { cursor: grabbing; }
 .bcard.dragging { opacity: .85; transform: scale(.97); box-shadow: 0 0 0 3px var(--red), 0 16px 34px rgba(0, 0, 0, .25); z-index: 3; }
 .bpv { height: 180px; border-radius: 10px; background: #1a1a1a center / cover no-repeat; display: grid; place-items: center; color: #777; max-width: 220px; transition: max-width .2s; }
@@ -384,6 +385,10 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
   .topbar button svg { width: 22px; height: 22px; }
   .topbar img { width: 30px; }
   .topbar b { font: 800 17px "Barlow Condensed", sans-serif; letter-spacing: .03em; }
+  /* Acceso directo a la tienda en la barra del celular */
+  .topbar .tb-store { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; background: var(--red); color: var(--on-red); text-decoration: none; font: 700 14px "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .topbar .tb-store svg { width: 16px; height: 16px; }
+  @media (max-width: 360px) { .topbar .tb-store span { display: none; } }
   .side { position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; width: 270px; height: 100dvh; flex-direction: column; flex-wrap: nowrap; padding: 20px 14px; transform: translateX(-105%); transition: transform .25s ease; }
   .side a span { display: inline; }
   .side .sep { display: block; }
