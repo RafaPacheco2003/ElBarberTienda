@@ -6,3 +6,28 @@
   php_flag engine off
 </IfModule>
 Options -Indexes -ExecCGI
+
+# ── Imágenes solo dentro de la página ───────────────────────────────
+# Si alguien pega la dirección de una imagen en el navegador (o la usa
+# desde otro sitio), recibe "403 Prohibido". Solo se ven cuando las pide
+# la propia tienda o el panel (el navegador manda "Referer: elbarber.axkadg.com").
+# Si cambias de dominio, agrégalo en la primera línea RewriteCond.
+# El video del carrusel NO se bloquea: el iPhone a veces lo pide sin "Referer"
+# y dejaría de verse en la portada.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_REFERER} !^https?://(www\.)?elbarber\.axkadg\.com(/|$) [NC]
+  RewriteCond %{HTTP_REFERER} !^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?(/|$) [NC]
+  RewriteRule \.(jpe?g|png|webp|gif|avif)$ - [F,NC,L]
+</IfModule>
+
+# "private": solo el navegador de cada visitante guarda la imagen, nunca un
+# caché compartido (CDN), que podría entregarla sin pasar por la regla de arriba.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(jpe?g|png|webp|gif|avif)$">
+    Header set Cache-Control "private, no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(mp4|webm)$">
+    Header set Cache-Control "private, max-age=604800"
+  </FilesMatch>
+</IfModule>
