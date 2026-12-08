@@ -107,14 +107,6 @@ const paramsUrl = (obj) => {
 };
 // setParams: cambia la dirección SIN crear un paso en el historial (filtros, búsqueda…)
 const setParams = (obj) => history.replaceState(history.state, "", paramsUrl(obj));
-// pushParams: crea un paso en el historial (entrar a un detalle). Así "atrás" regresa
-// a la lista de la misma sección en lugar de saltar a otra sección.
-const pushParams = (obj) => {
-  const url = paramsUrl(obj);
-  if (url !== location.hash) history.pushState({ sub: true }, "", url);
-};
-// Regresar a la lista: si se llegó con pushParams, usa "atrás" del historial (no deja pasos de más)
-const backOr = (fallback) => (history.state?.sub ? history.back() : fallback());
 
 // Botón "atrás" del celular o del navegador con una ventana abierta (editor, confirmación…):
 // cierra la ventana y te deja en la misma sección, en lugar de mandarte a la sección anterior.

@@ -4,11 +4,19 @@
 // dibuja el contenido. Mientras llegan los datos se ve un esqueleto.
 // ============================================================
 let navToken = 0;
+// Sección abierta. Si la página devuelve { update }, al cambiar solo los parámetros
+// de la dirección (ej. #/categorias → #/categorias?id=3) se redibuja sin volver a cargar.
+let active = null;
 
 async function navigate() {
   const user = await requireUser();
   const want = NAV.find((n) => n.route === currentRoute()) || NAV[0];
   const item = user.can(want.perm) ? want : NAV[0];
+  if (active?.route === item.route && active.update) {
+    document.body.classList.remove("nav-open");
+    return active.update();
+  }
+  active = null;
   const token = ++navToken;
 
   $$("#side a[data-route]").forEach((a) => a.classList.toggle("on", a.dataset.route === item.route));
@@ -20,8 +28,9 @@ async function navigate() {
   main.innerHTML = skeleton(["categorias", "", "ajustes"].includes(item.route) ? "cards" : "table");
   scrollTo(0, 0);
   try {
-    await Pages[item.page]();
+    const page = await Pages[item.page]();
     if (token === navToken) {
+      active = { route: item.route, update: page?.update };
       main.classList.remove("fade");
       void main.offsetWidth;
       main.classList.add("fade");

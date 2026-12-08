@@ -37,7 +37,12 @@ Pages.categories = async () => {
       <div class="bd"><div class="name"><b>${esc(c.name)}</b><span>${c.totalProducts} productos${children(c.id).length ? ` · ${children(c.id).length} subcategorías` : ""}</span></div>${icon("back", "flip")}</div>
     </a>`;
 
+  // Entrar a una categoría es un ENLACE normal (#/categorias?id=…), igual que el menú lateral:
+  // así el botón "atrás" del navegador o del celular regresa a la lista. Al cambiar la dirección
+  // dentro de esta sección, app.js llama a update() y solo se redibuja (sin volver a cargar).
+  let showingList = false, fromList = false;
   function renderList() {
+    showingList = true;
     setParams({});
     const groups = roots().filter((r) => children(r.id).length);
     $("#main").innerHTML = `
@@ -61,18 +66,14 @@ Pages.categories = async () => {
     if ($("#new")) $("#new").onclick = () => openEditor(null);
     if ($("#newb")) $("#newb").onclick = () => openBanner(null);
     $("#main").onclick = (e) => {
-      const a = e.target.closest("[data-open]");
-      if (a) {
-        e.preventDefault();
-        renderDetail(byId(a.dataset.open));
-      }
+      // Las tarjetas [data-open] son enlaces: el navegador cambia la dirección y app.js llama a update()
       const b = e.target.closest("[data-bedit]");
       if (b) return openBanner(banners.find((x) => x.id == b.dataset.bedit));
       // Un clic en el recuadro abre los productos de su categoría (igual que las tarjetas de abajo)
       const bc = e.target.closest(".bcard");
       if (bc && !e.target.closest("button, .drop, [data-grip]")) {
         const cat = byId(banners.find((x) => x.id == bc.dataset.id)?.categoryId);
-        cat ? renderDetail(cat) : (location.hash = link("productos"));
+        location.hash = cat ? link("categorias", { id: cat.id }) : link("productos");
       }
     };
     if (canEdit) {
@@ -184,7 +185,8 @@ Pages.categories = async () => {
 
   // ---------- Vista: una categoría con sus productos ----------
   function renderDetail(c) {
-    params().id == c.id ? setParams({ id: c.id }) : pushParams({ id: c.id });
+    showingList = false;
+    setParams({ id: c.id });
     const list = productsOf(c);
     const parent = c.parentId ? byId(c.parentId) : null;
     const kids = children(c.id);
@@ -224,15 +226,10 @@ Pages.categories = async () => {
     };
     paint();
     $("#q").oninput = (e) => paint(e.target.value.trim().toLowerCase());
-    $("#back").onclick = (e) => (e.preventDefault(), backOr(renderList));
+    // "‹ Categorías": si se llegó desde la lista, es lo mismo que "atrás" (no deja pasos de más)
+    $("#back").onclick = (e) => fromList && (e.preventDefault(), history.back());
     if ($("#edit")) $("#edit").onclick = () => openEditor(c);
-    $("#main").onclick = (e) => {
-      const a = e.target.closest("[data-open]");
-      if (a) {
-        e.preventDefault();
-        renderDetail(byId(a.dataset.open));
-      }
-    };
+    $("#main").onclick = null;
   }
 
   // ---------- Editor lateral ----------
@@ -330,6 +327,13 @@ Pages.categories = async () => {
   }
 
   await load();
-  const start = byId(params().id);
-  start ? renderDetail(start) : renderList();
+  const show = () => {
+    const c = byId(params().id);
+    if (!c) return renderList();
+    fromList = showingList;
+    renderDetail(c);
+    scrollTo(0, 0);
+  };
+  show();
+  return { update: show };
 };
