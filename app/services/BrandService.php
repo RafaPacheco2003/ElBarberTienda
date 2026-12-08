@@ -22,25 +22,25 @@ final class BrandService
 
     public function listPublic(): array
     {
-        return array_map(static fn (Brand $b) => $b->toArray(), $this->brands->all(true));
+        return array_map(fn (Brand $b) => $this->present($b), $this->brands->all(true));
     }
 
     public function listAll(): array
     {
-        return array_map(static fn (Brand $b) => $b->toArray(), $this->brands->all(false));
+        return array_map(fn (Brand $b) => $this->present($b), $this->brands->all(false));
     }
 
     public function create(array $input): array
     {
         $id = $this->brands->insert($this->toRow($this->validator->validate($input), null));
-        return $this->findOrFail($id)->toArray();
+        return $this->present($this->findOrFail($id));
     }
 
     public function update(int $id, array $input): array
     {
         $this->findOrFail($id);
         $this->brands->update($id, $this->toRow($this->validator->validate($input), $id));
-        return $this->findOrFail($id)->toArray();
+        return $this->present($this->findOrFail($id));
     }
 
     public function uploadLogo(int $id, ?array $file): array
@@ -48,7 +48,7 @@ final class BrandService
         $brand = $this->findOrFail($id);
         $this->brands->updateLogo($id, $this->images->store($file, 'brands'));
         $this->images->delete($brand->logoUrl());
-        return $this->findOrFail($id)->toArray();
+        return $this->present($this->findOrFail($id));
     }
 
     public function delete(int $id): void
@@ -59,6 +59,17 @@ final class BrandService
         }
         $this->brands->delete($id);
         $this->images->delete($brand->logoUrl());
+    }
+
+    /** Si el logo ya no está en el servidor, no se manda (la tienda no muestra un hueco) y el panel avisa. */
+    private function present(Brand $brand): array
+    {
+        $data = $brand->toArray();
+        $data['logoMissing'] = $brand->logoUrl() !== null && !$this->images->exists($brand->logoUrl());
+        if ($data['logoMissing']) {
+            $data['logoUrl'] = null;
+        }
+        return $data;
     }
 
     private function findOrFail(int $id): Brand

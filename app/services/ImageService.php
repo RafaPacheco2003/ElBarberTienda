@@ -51,6 +51,12 @@ final class ImageService
         }
     }
 
+    /** ¿El archivo existe en el servidor? (la BD puede apuntar a uno que se borró al subir carpetas) */
+    public function exists(?string $url): bool
+    {
+        return $url !== null && !str_contains($url, '..') && is_file($this->publicPath() . '/' . ltrim($url, '/'));
+    }
+
     private function publicPath(): string
     {
         return rtrim((string) $this->config->get('app.public_path'), '/');

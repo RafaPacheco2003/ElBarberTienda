@@ -50,6 +50,16 @@ final class Category
         return $this->imageUrl;
     }
 
+    public function productImageUrl(): ?string
+    {
+        return $this->productImageUrl;
+    }
+
+    public function useProductImage(): bool
+    {
+        return $this->useProductImage;
+    }
+
     public function productCount(): int
     {
         return $this->productCount;

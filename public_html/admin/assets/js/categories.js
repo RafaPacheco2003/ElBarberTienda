@@ -23,7 +23,8 @@ Pages.categories = async () => {
     return products.filter((p) => ids.includes(p.category.id));
   };
   const imgStyle = (c) => (c.displayImageUrl ? ` style="background-image:url('${esc(img(c.displayImageUrl))}')"` : "");
-  const imgSource = (c) => (c.imageUrl ? "Imagen propia" : c.displayImageUrl ? "Foto del primer producto" : "Sin imagen");
+  const imgSource = (c) =>
+    c.imageMissing ? "⚠️ Falta el archivo de la imagen propia: súbela de nuevo" : c.imageUrl ? "Imagen propia" : c.displayImageUrl ? "Foto del primer producto" : "Sin imagen";
 
   // Asa para arrastrar + flechas (las flechas se ven en celular y tablet)
   const sortCtl = () =>
@@ -103,7 +104,7 @@ Pages.categories = async () => {
   const bannerCard = (b) => `<div class="card bcard${b.isWide ? " w" : ""}${b.isActive ? "" : " off"}" data-id="${b.id}"${canEdit ? ` data-sort="${b.id}"` : ""} title="Ver productos de ${esc(bannerCat(b))}" style="background-image:url('${esc(img(b.imageUrl))}')">
       ${canEdit ? sortCtl() : ""}
       <div class="bc-tx"><small>${esc(bannerCat(b))}</small><b>${esc(b.title)}</b>
-        <div class="pills">${b.isWide ? '<span class="pill">Ancho</span>' : ""}${b.isActive ? "" : '<span class="pill off">Oculto</span>'}</div></div>
+        <div class="pills">${b.imageMissing ? '<span class="pill red">Falta la imagen · súbela de nuevo</span>' : ""}${b.isWide ? '<span class="pill">Ancho</span>' : ""}${b.isActive ? "" : '<span class="pill off">Oculto</span>'}</div></div>
       ${canEdit ? `<div class="bc-acts"><div class="drop bc-img" data-bimg="${b.id}" title="Cambiar imagen">${icon("camera")}</div>
         <button type="button" class="btn ghost ic" data-bedit="${b.id}" title="Editar">${icon("edit")}</button></div>` : ""}
     </div>`;

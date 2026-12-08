@@ -24,12 +24,30 @@ final class CategoryBannerService
 
     public function listPublic(): array
     {
-        return array_map(static fn (CategoryBanner $b) => $b->toArray(), $this->banners->all(true));
+        return array_map(fn (CategoryBanner $b) => $this->present($b), $this->banners->all(true));
     }
 
     public function listAll(): array
     {
-        return array_map(static fn (CategoryBanner $b) => $b->toArray(), $this->banners->all(false));
+        return array_map(fn (CategoryBanner $b) => $this->present($b), $this->banners->all(false));
+    }
+
+    /**
+     * Si el archivo de la imagen ya no está en el servidor, usa la foto de la categoría
+     * (la del primer producto) para que la portada no muestre un hueco, y lo marca
+     * con imageMissing para que el panel pida volver a subirla.
+     */
+    private function present(CategoryBanner $banner): array
+    {
+        $data = $banner->toArray();
+        $data['imageMissing'] = !$this->images->exists($banner->imageUrl());
+        if ($data['imageMissing'] && $data['categoryId'] !== null) {
+            $fallback = $this->categories->find($data['categoryId'])?->productImageUrl();
+            if ($this->images->exists($fallback)) {
+                $data['imageUrl'] = $fallback;
+            }
+        }
+        return $data;
     }
 
     /** Llega como formulario (multipart) porque trae la imagen. */
@@ -37,14 +55,14 @@ final class CategoryBannerService
     {
         $row = $this->toRow($this->validator->validate($input));
         $id = $this->banners->insert($this->images->store($file, 'categories'), $row);
-        return $this->findOrFail($id)->toArray();
+        return $this->present($this->findOrFail($id));
     }
 
     public function update(int $id, array $input): array
     {
         $this->findOrFail($id);
         $this->banners->update($id, $this->toRow($this->validator->validate($input)));
-        return $this->findOrFail($id)->toArray();
+        return $this->present($this->findOrFail($id));
     }
 
     /** Cambia la portada: guarda la nueva y borra la anterior (si la subió el panel). */
@@ -53,7 +71,7 @@ final class CategoryBannerService
         $banner = $this->findOrFail($id);
         $this->banners->updateImage($id, $this->images->store($file, 'categories'));
         $this->images->delete($banner->imageUrl());
-        return $this->findOrFail($id)->toArray();
+        return $this->present($this->findOrFail($id));
     }
 
     public function delete(int $id): void

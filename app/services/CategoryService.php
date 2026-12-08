@@ -22,25 +22,25 @@ final class CategoryService
 
     public function listPublic(): array
     {
-        return array_map(static fn (Category $c) => $c->toArray(), $this->categories->all(true));
+        return array_map(fn (Category $c) => $this->present($c), $this->categories->all(true));
     }
 
     public function listAll(): array
     {
-        return array_map(static fn (Category $c) => $c->toArray(), $this->categories->all(false));
+        return array_map(fn (Category $c) => $this->present($c), $this->categories->all(false));
     }
 
     public function create(array $input): array
     {
         $id = $this->categories->insert($this->toRow($this->validator->validate($input), null));
-        return $this->findOrFail($id)->toArray();
+        return $this->present($this->findOrFail($id));
     }
 
     public function update(int $id, array $input): array
     {
         $this->findOrFail($id);
         $this->categories->update($id, $this->toRow($this->validator->validate($input), $id));
-        return $this->findOrFail($id)->toArray();
+        return $this->present($this->findOrFail($id));
     }
 
     public function delete(int $id): void
@@ -73,7 +73,7 @@ final class CategoryService
         $category = $this->findOrFail($id);
         $this->categories->updateImage($id, $this->images->store($file, 'categories'));
         $this->images->delete($category->imageUrl());
-        return $this->findOrFail($id)->toArray();
+        return $this->present($this->findOrFail($id));
     }
 
     /** Quita la imagen propia (vuelve a usar la del primer producto si está activado). */
@@ -82,7 +82,18 @@ final class CategoryService
         $category = $this->findOrFail($id);
         $this->categories->updateImage($id, null);
         $this->images->delete($category->imageUrl());
-        return $this->findOrFail($id)->toArray();
+        return $this->present($this->findOrFail($id));
+    }
+
+    /** Si la imagen propia ya no está en el servidor, se usa la del primer producto (y se avisa en el panel). */
+    private function present(Category $category): array
+    {
+        $data = $category->toArray();
+        $data['imageMissing'] = $category->imageUrl() !== null && !$this->images->exists($category->imageUrl());
+        if ($data['imageMissing']) {
+            $data['displayImageUrl'] = $category->useProductImage() ? $category->productImageUrl() : null;
+        }
+        return $data;
     }
 
     private function findOrFail(int $id): Category

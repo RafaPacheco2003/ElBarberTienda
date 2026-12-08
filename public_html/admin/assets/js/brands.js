@@ -23,7 +23,7 @@ Pages.brands = async () => {
     search: (b) => b.name,
     columns: [
       { label: "", html: (b) => thumb(b.logoUrl) },
-      { label: "Marca", html: (b) => `<div class="name"><b>${esc(b.name)}</b><span>${b.productCount} productos</span></div>` },
+      { label: "Marca", html: (b) => `<div class="name"><b>${esc(b.name)}</b><span>${b.productCount} productos</span>${b.logoMissing ? '<span class="pill red" style="margin-top:4px">Falta el logo · súbelo de nuevo</span>' : ""}</div>` },
       { label: "En portada", cls: "hide-sm", html: (b) => (b.showInMarquee ? `<span class="pill">Posición ${b.sortOrder + 1}</span>` : '<span class="mu">—</span>') },
       { label: "Estado", html: (b) => badge(b.isActive, "Activa", "Inactiva") },
     ],
