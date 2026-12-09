@@ -32,6 +32,12 @@ final class AuthController
         return Response::noContent();
     }
 
+    /** PUT /api/auth/account — "Mi cuenta": nombre, usuario y contraseña del usuario de la sesión. */
+    public function updateAccount(Request $request): Response
+    {
+        return Response::json(['user' => $this->auth->updateAccount($request->all()), 'csrfToken' => $this->auth->csrfToken()]);
+    }
+
     public function me(Request $request): Response
     {
         return Response::json(['user' => $request->user(), 'csrfToken' => $this->auth->csrfToken()]);

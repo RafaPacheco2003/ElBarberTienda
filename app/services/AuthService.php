@@ -9,6 +9,8 @@ use App\Core\Session;
 use App\Exceptions\TooManyRequestsException;
 use App\Exceptions\UnauthorizedException;
 use App\Repositories\UserRepository;
+use App\Exceptions\ValidationException;
+use App\Validators\AccountValidator;
 use App\Validators\AuthValidator;
 
 final class AuthService
@@ -28,6 +30,7 @@ final class AuthService
         private readonly UserRepository $users,
         private readonly Session $session,
         private readonly AuthValidator $validator,
+        private readonly AccountValidator $accountValidator,
         private readonly RateLimiter $limiter
     ) {
     }
@@ -67,6 +70,47 @@ final class AuthService
         $this->session->set(self::CSRF_KEY, bin2hex(random_bytes(32)));
         $this->users->touchLastLogin($user->id());
 
+        return $this->currentUser();
+    }
+
+    /**
+     * "Mi cuenta": el usuario de la sesión cambia su nombre, usuario y contraseña.
+     * Siempre pide la contraseña actual (si alguien deja la sesión abierta, no puede quitarle la cuenta).
+     * @return array usuario actualizado con sus permisos
+     */
+    public function updateAccount(array $input): array
+    {
+        $user = $this->users->findById((int) $this->session->get(self::USER_KEY));
+        if ($user === null || !$user->isActive()) {
+            throw new UnauthorizedException('Tu sesión terminó. Vuelve a iniciar sesión.');
+        }
+        $data = $this->accountValidator->validate($input);
+
+        $key = "account|{$user->id()}";
+        $wait = $this->limiter->blockedFor($key, self::MAX_PER_USER, self::LOCK_SECONDS);
+        if ($wait !== null) {
+            $minutes = (int) ceil($wait / 60);
+            throw new TooManyRequestsException("Demasiados intentos. Espera {$minutes} " . ($minutes === 1 ? 'minuto' : 'minutos') . ' e intenta de nuevo.', $wait);
+        }
+        if (!password_verify($data['currentPassword'], $user->passwordHash())) {
+            $this->limiter->record($key, self::LOCK_SECONDS);
+            throw new ValidationException(['currentPassword' => 'La contraseña actual no es correcta.']);
+        }
+        $this->limiter->clear($key);
+
+        if ($this->users->usernameExists($data['username'], $user->id())) {
+            throw new ValidationException(['username' => 'Ese usuario ya lo tiene otra persona.']);
+        }
+        if ($data['newPassword'] !== null && password_verify($data['newPassword'], $user->passwordHash())) {
+            throw new ValidationException(['newPassword' => 'Es igual a la actual: escribe una distinta.']);
+        }
+
+        $this->users->updateProfile($user->id(), $data['name'], $data['username']);
+        if ($data['newPassword'] !== null) {
+            $this->users->updatePasswordHash($user->id(), password_hash($data['newPassword'], PASSWORD_DEFAULT));
+            $this->session->regenerate();
+        }
+        $this->current = null;
         return $this->currentUser();
     }
 

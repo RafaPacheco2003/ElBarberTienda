@@ -45,6 +45,7 @@ $router->get('/api/auth/csrf', [AuthController::class, 'csrf'], ['throttle:auth'
 $router->post('/api/auth/login', [AuthController::class, 'login'], ['throttle:auth', 'csrf']);
 $router->post('/api/auth/logout', [AuthController::class, 'logout'], ['auth', 'csrf', 'throttle:write']);
 $router->get('/api/auth/me', [AuthController::class, 'me'], ['auth']);
+$router->put('/api/auth/account', [AuthController::class, 'updateAccount'], ['auth', 'csrf', 'throttle:write']);
 
 // ---------- Panel: productos ----------
 $router->get('/api/admin/products', [ProductController::class, 'adminIndex'], ['auth:products.view']);

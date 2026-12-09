@@ -42,6 +42,7 @@ const ICONS = {
   pin: '<path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   chev: '<path d="m6 9 6 6 6-6"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   grip: '<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',
 };
 const icon = (name, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
@@ -58,6 +59,8 @@ const NAV = [
   { route: "clientes", label: "Clientes", icon: "users", perm: "clients.manage", page: "clients" },
   { route: "ubicaciones", label: "Ubicaciones", icon: "pin", perm: "locations.manage", page: "locations" },
   { route: "ajustes", label: "Configuración", icon: "gear", perm: "settings.manage", page: "settings" },
+  // Fuera del menú: se entra tocando tu nombre abajo a la izquierda
+  { route: "cuenta", label: "Mi cuenta", icon: "lock", page: "account", hidden: true },
 ];
 const Pages = {}; // cada archivo de página registra aquí su función: Pages.products = async () => {…}
 const link = (route, query = {}) => {
@@ -281,11 +284,11 @@ function requireUser() {
     user.can = (p) => !p || user.permissions.includes(p);
     $("#side").innerHTML =
       `<div class="logo"><img class="site-logo" src="${esc(img(Brand.logo()))}" alt=""><div>EL BARBER<small>PANEL</small></div></div>` +
-      NAV.filter((n) => user.can(n.perm))
+      NAV.filter((n) => !n.hidden && user.can(n.perm))
         .map((n) => `<a href="${link(n.route)}" data-route="${n.route}">${icon(n.icon)}<span>${n.label}</span></a>`)
         .join("") +
       `<div class="sep"></div><a href="../" target="_blank">${icon("ext")}<span>Ver tienda</span></a>` +
-      `<div class="who"><div class="av">${esc(user.name.charAt(0))}</div><div><b>${esc(user.name)}</b><span>${esc(user.role)}</span></div>
+      `<div class="who"><a class="me" href="${link("cuenta")}" data-route="cuenta" title="Mi cuenta: usuario y contraseña"><div class="av">${esc(user.name.charAt(0))}</div><div><b>${esc(user.name)}</b><span>Mi cuenta ›</span></div></a>
         <button id="logout" title="Cerrar sesión">${icon("logout")}</button></div>`;
     $("#logout").onclick = async () => {
       await AdminApi.post("auth/logout").catch(() => {});

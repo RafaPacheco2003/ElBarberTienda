@@ -52,6 +52,11 @@ final class UserRepository
         $this->pdo->prepare('UPDATE users SET username = ? WHERE id = ?')->execute([mb_strtolower($username), $id]);
     }
 
+    public function updateProfile(int $id, string $name, string $username): void
+    {
+        $this->pdo->prepare('UPDATE users SET name = ?, username = ? WHERE id = ?')->execute([$name, mb_strtolower($username), $id]);
+    }
+
     public function findById(int $id): ?User
     {
         $stmt = $this->pdo->prepare(self::SELECT . ' WHERE u.id = ?');
