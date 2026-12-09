@@ -5,22 +5,28 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\Config;
+use App\Core\MediaStorage;
 use App\Exceptions\ValidationException;
 use App\Validators\ImageValidator;
 use RuntimeException;
 
-/** Guarda y borra las imágenes subidas desde el panel en public_html/uploads/<carpeta>/. */
+/**
+ * Guarda y borra las imágenes subidas desde el panel.
+ * Se guardan en la carpeta persistente (MediaStorage: fuera de lo que publica Git, así un deploy
+ * no las borra). La dirección pública sigue siendo uploads/<carpeta>/<nombre>.
+ */
 final class ImageService
 {
     private const FOLDERS = ['products', 'categories', 'brands', 'hero', 'clients', 'site'];
 
     // Solo los archivos que creó este servicio (nombre aleatorio de 32 caracteres) se pueden borrar.
     // Las fotos originales del catálogo pueden estar compartidas entre productos, banners y carrusel.
-    private const OWN_FILE = '#^uploads/[a-z]+/[0-9a-f]{32}\.(jpg|png|webp)$#';
+    private const OWN_FILE = MediaStorage::OWN_FILE;
 
     public function __construct(
         private readonly Config $config,
-        private readonly ImageValidator $validator
+        private readonly ImageValidator $validator,
+        private readonly MediaStorage $media
     ) {
     }
 
@@ -32,7 +38,8 @@ final class ImageService
         }
         $extension = $this->validator->validate($file);
 
-        $directory = $this->publicPath() . "/uploads/{$folder}";
+        $root = $this->media->root();
+        $directory = $root !== null ? "{$root}/{$folder}" : $this->publicPath() . "/uploads/{$folder}";
         if ((!is_dir($directory) && !@mkdir($directory, 0755, true)) || !is_writable($directory)) {
             error_log("ImageService: no se puede escribir en {$directory}");
             throw ValidationException::single('image', "El servidor no tiene permiso para guardar imágenes en uploads/{$folder}. Revisa los permisos de esa carpeta (755).");
@@ -48,13 +55,22 @@ final class ImageService
     {
         if ($url !== null && preg_match(self::OWN_FILE, $url)) {
             @unlink($this->publicPath() . '/' . $url);
+            $stored = $this->media->path($url);
+            if ($stored !== null) {
+                @unlink($stored);
+            }
         }
     }
 
     /** ¿El archivo existe en el servidor? (la BD puede apuntar a uno que se borró al subir carpetas) */
     public function exists(?string $url): bool
     {
-        return $url !== null && !str_contains($url, '..') && is_file($this->publicPath() . '/' . ltrim($url, '/'));
+        if ($url === null || str_contains($url, '..')) {
+            return false;
+        }
+        $url = ltrim($url, '/');
+        $stored = $this->media->path($url);
+        return is_file($this->publicPath() . '/' . $url) || ($stored !== null && is_file($stored));
     }
 
     private function publicPath(): string

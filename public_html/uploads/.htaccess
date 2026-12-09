@@ -19,6 +19,11 @@ Options -Indexes -ExecCGI
   RewriteCond %{HTTP_REFERER} !^https?://(www\.)?elbarber\.axkadg\.com(/|$) [NC]
   RewriteCond %{HTTP_REFERER} !^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?(/|$) [NC]
   RewriteRule \.(jpe?g|png|webp|gif|avif)$ - [F,NC,L]
+
+  # Imágenes subidas desde el panel: viven FUERA de la carpeta que publica Git
+  # (así un deploy no las borra). Si no están aquí, las entrega api/media.php.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^((products|categories|brands|hero|clients|site)/[0-9a-f]{32}\.(jpg|png|webp))$ /api/media.php?f=$1 [L]
 </IfModule>
 
 # "private": solo el navegador de cada visitante guarda la imagen, nunca un
