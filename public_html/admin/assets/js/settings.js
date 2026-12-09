@@ -10,7 +10,7 @@ Pages.settings = async () => {
   };
   await load();
 
-  const DEFAULT_TEMPLATE = "Hola, quiero consultar disponibilidad:\n\n*Cliente:* {nombre}\n\n*Productos*\n{productos}\n\n*Total: {total}* ({articulos})\n{por_confirmar}";
+  const DEFAULT_TEMPLATE = "Hola, Distribuidora El Barber 👋\nVi estos productos en su página web y quiero consultar disponibilidad.\n\n*Cliente:* {nombre}\n\n*Productos* ({articulos})\n{productos}\n\n*Total: {total}*\n{por_confirmar}\n\n¡Gracias!";
   const VARS = [
     ["nombre", "Nombre del cliente", "Si no lo escribe, el renglón se quita"],
     ["productos", "Lista de productos", "Obligatorio"],

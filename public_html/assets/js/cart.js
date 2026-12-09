@@ -34,7 +34,7 @@ const fillTemplate = (tpl, vals, drop = []) =>
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 const DEFAULT_CART_TEMPLATE =
-  "Hola, quiero consultar disponibilidad:\n\n*Cliente:* {nombre}\n\n*Productos*\n{productos}\n\n*Total: {total}* ({articulos})\n{por_confirmar}";
+  "Hola, Distribuidora El Barber 👋\nVi estos productos en su página web y quiero consultar disponibilidad.\n\n*Cliente:* {nombre}\n\n*Productos* ({articulos})\n{productos}\n\n*Total: {total}*\n{por_confirmar}\n\n¡Gracias!";
 // Arma el mensaje del carrito que recibe el vendedor (productos, nombre del cliente y,
 // si está activado en el panel, precios y total)
 const msg = (ids) => {

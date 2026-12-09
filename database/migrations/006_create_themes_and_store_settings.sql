@@ -27,7 +27,7 @@ VALUES ('Original El Barber', 1, '#d01f2a', '#a8141e', '#0b0b0b', '#111111', '#f
 INSERT INTO site_settings (`key`, value) SELECT 'active_theme_id', id FROM themes WHERE is_default = 1;
 INSERT INTO site_settings (`key`, value) VALUES
     ('wa_message', 'Hola, quiero informes de sus productos.'),
-    ('wa_cart_template', 'Hola, quiero consultar disponibilidad:\n\n*Cliente:* {nombre}\n\n*Productos*\n{productos}\n\n*Total: {total}* ({articulos})\n{por_confirmar}'),
+    ('wa_cart_template', 'Hola, Distribuidora El Barber 👋\nVi estos productos en su página web y quiero consultar disponibilidad.\n\n*Cliente:* {nombre}\n\n*Productos* ({articulos})\n{productos}\n\n*Total: {total}*\n{por_confirmar}\n\n¡Gracias!'),
     ('logo_url', 'assets/images/logo/logo.png');
 
 -- Permiso para la sección Configuración (solo administradores)
