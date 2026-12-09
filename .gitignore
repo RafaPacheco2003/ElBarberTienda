@@ -4,3 +4,7 @@ storage/logs/*.log
 .DS_Store
 storage/ratelimit/
 storage/migrations.state*
+
+# Imágenes subidas desde el panel (nombre aleatorio de 32 caracteres).
+# Viven SOLO en el servidor: al estar ignoradas, el deploy de Hostinger no las borra.
+public_html/uploads/*/[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].*
