@@ -659,3 +659,12 @@ div.f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(-
 /* Zona para subir imágenes: el input de archivo invisible ocupa toda la zona para recibir el clic */
 .drop { position: relative; }
 .drop .drop-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; z-index: 1; }
+
+/* ── Celular: sin zoom automático ─────────────────────────────────────
+   El iPhone hace zoom al tocar un campo con letra menor a 16px y luego hay que
+   regresarlo a mano. Con 16px no lo hace. "manipulation" quita el zoom por doble toque
+   (pellizcar para hacer zoom sigue funcionando). */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.drop-input), select, textarea, .tpl textarea { font-size: 16px !important; }
+}
