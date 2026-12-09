@@ -69,8 +69,20 @@ final class ImageService
             return false;
         }
         $url = ltrim($url, '/');
+        $public = $this->publicPath() . '/' . $url;
         $stored = $this->media->path($url);
-        return is_file($this->publicPath() . '/' . $url) || ($stored !== null && is_file($stored));
+        if ($stored !== null && is_file($stored)) {
+            return true;
+        }
+        if (!is_file($public)) {
+            return false;
+        }
+        // Imagen del panel que todavía está dentro del sitio (subida antes, o restaurada de una
+        // copia de seguridad): se copia a la carpeta persistente para que el próximo deploy no la borre.
+        if ($stored !== null && (is_dir(dirname($stored)) || @mkdir(dirname($stored), 0755, true))) {
+            @copy($public, $stored);
+        }
+        return true;
     }
 
     private function publicPath(): string
