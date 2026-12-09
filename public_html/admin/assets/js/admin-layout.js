@@ -178,14 +178,73 @@ function imageProblem(file) {
   if (file.size > MAX_IMAGE_MB * 1024 * 1024) return `La imagen pesa ${(file.size / 1048576).toFixed(1)} MB; el máximo es ${MAX_IMAGE_MB} MB.`;
   return null;
 }
+// Fotos del celular: pueden venir sin extensión en el nombre, en HEIC (iPhone) o muy pesadas.
+// Si hace falta, se redibuja en el navegador como JPG (o WEBP si tiene transparencia) de máx. 2400 px.
+const IMAGE_ACCEPT = "image/*"; // "image/*" = el celular ofrece Galería y Cámara (con extensiones abre solo "Archivos")
+const IMAGE_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const MAX_SIDE = 2400;
+const TARGET_MB = 1.9; // algunos servidores solo aceptan 2 MB por archivo; así además la tienda carga rápido
+async function prepareImage(file) {
+  if (!file) return file;
+  const ext = (file.name.match(/\.([^.]+)$/) || [])[1]?.toLowerCase() || "";
+  if (file.type === "image/svg+xml" || ext === "svg") throw new Error(imageProblem(file));
+  const base = (file.name.replace(/\.[^.]+$/, "") || "foto").slice(0, 80);
+  const okType = IMAGE_TYPES[file.type];
+  if (okType && file.size <= TARGET_MB * 1048576) {
+    // Solo le falta (o trae mal) la extensión: se corrige el nombre
+    return IMAGE_EXTENSIONS.includes(ext) ? file : new File([file], `${base}.${okType}`, { type: file.type });
+  }
+  // Hay que convertirla: se dibuja en un canvas
+  let src;
+  try {
+    src = await createImageBitmap(file);
+  } catch (e) {
+    src = await new Promise((ok, bad) => {
+      const im = new Image();
+      im.onload = () => ok(im);
+      im.onerror = bad;
+      im.src = URL.createObjectURL(file);
+    }).catch(() => null);
+  }
+  if (!src) {
+    throw new Error(/hei[cf]/i.test(file.type + ext)
+      ? "Esta foto está en formato HEIC y este navegador no la puede leer. En el iPhone: Ajustes → Cámara → Formatos → “Más compatible”, o envíatela como JPG."
+      : `“${file.name}” no es una imagen que se pueda usar. Usa JPG, PNG o WEBP.`);
+  }
+  const alpha = file.type === "image/png" || file.type === "image/webp";
+  let blob = null;
+  // Se baja calidad y, si no alcanza, tamaño, hasta quedar por debajo de TARGET_MB
+  for (const side of [MAX_SIDE, 1800, 1400]) {
+    const k = Math.min(1, side / Math.max(src.width, src.height));
+    const c = Object.assign(document.createElement("canvas"), { width: Math.round(src.width * k), height: Math.round(src.height * k) });
+    const g = c.getContext("2d");
+    if (!alpha) (g.fillStyle = "#fff"), g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(src, 0, 0, c.width, c.height);
+    const encode = (type, q) => new Promise((ok) => c.toBlob(ok, type, q));
+    for (const q of [0.86, 0.75, 0.62]) {
+      blob = alpha ? await encode("image/webp", q) : await encode("image/jpeg", q);
+      if (alpha && blob?.type !== "image/webp") blob = await encode("image/png"); // Safari viejo: sin WEBP
+      if (blob && blob.size <= TARGET_MB * 1048576) break;
+    }
+    if (blob && blob.size <= TARGET_MB * 1048576) break;
+  }
+  if (!blob || !IMAGE_TYPES[blob.type]) throw new Error("No se pudo preparar la imagen. Intenta con otra.");
+  return new File([blob], `${base}.${IMAGE_TYPES[blob.type]}`, { type: blob.type });
+}
 // Cuadro para soltar o elegir una imagen (clic = abre el selector de archivos)
 function dropZone(el, onFile) {
   // El input cubre toda la zona (invisible): el clic del usuario cae directo en él y el navegador abre
   // el selector de archivos. Abrirlo por código (input.click() en un input oculto) falla en Safari y a veces en Chrome.
-  const input = Object.assign(document.createElement("input"), { type: "file", accept: ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp", className: "drop-input", title: "" });
+  const input = Object.assign(document.createElement("input"), { type: "file", accept: IMAGE_ACCEPT, className: "drop-input", title: "" });
   input.setAttribute("aria-label", "Elegir imagen");
   el.append(input);
-  const pick = (file) => {
+  const pick = async (raw) => {
+    let file;
+    try {
+      file = await prepareImage(raw);
+    } catch (e) {
+      return toast(e.message, true);
+    }
     const problem = imageProblem(file);
     if (problem) return toast(problem, true);
     onFile(file);

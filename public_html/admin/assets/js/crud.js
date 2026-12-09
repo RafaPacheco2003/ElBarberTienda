@@ -79,7 +79,7 @@ async function crudPage(cfg) {
       input = `<select name="${f.name}">${options(f)
         .map((o) => `<option value="${esc(o.value)}"${String(o.value) === String(v ?? "") ? " selected" : ""}>${esc(o.label)}</option>`)
         .join("")}</select>`;
-    else if (f.type === "file") input = `<input type="file" name="${f.name}" accept="image/jpeg,image/png,image/webp"${req}>`;
+    else if (f.type === "file") input = `<input type="file" name="${f.name}" accept="${IMAGE_ACCEPT}"${req}>`;
     else input = `<input type="${f.type || "text"}" name="${f.name}" value="${esc(v)}"${f.type === "number" ? ' step="any" min="0"' : ""}${req}>`;
     return `<label class="f">${f.label}${input}${hint}${err}</label>`;
   };
@@ -119,15 +119,24 @@ async function crudPage(cfg) {
       $$("[data-err]", dlg).forEach((x) => (x.textContent = ""));
       $("#ferr", dlg).textContent = "";
       // La imagen se revisa antes de enviarla (tipo, extensión y peso); el servidor lo vuelve a revisar
+      const prepared = {};
       for (const f of fields.filter((x) => x.type === "file")) {
-        const file = form.elements[f.name].files[0];
-        const problem = file && imageProblem(file);
+        let file = form.elements[f.name].files[0];
+        let problem = null;
+        try {
+          file = await prepareImage(file); // fotos del celular: nombre, formato y peso
+        } catch (err) {
+          problem = err.message;
+        }
+        problem ||= file && imageProblem(file);
         if (problem) {
           dlg.querySelector(`[data-err="${f.name}"]`).textContent = problem;
           return;
         }
+        prepared[f.name] = file || null;
       }
-      let body = cfg.toPayload ? cfg.toPayload(readForm(form, fields)) : readForm(form, fields);
+      const raw = { ...readForm(form, fields), ...prepared };
+      let body = cfg.toPayload ? cfg.toPayload(raw) : raw;
       if (isNew && cfg.multipartCreate) {
         const fd = new FormData();
         Object.entries(body).forEach(([k, v]) => v !== null && v !== undefined && fd.append(k, typeof v === "boolean" ? (v ? "1" : "0") : v));
